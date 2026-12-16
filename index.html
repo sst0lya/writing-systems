@@ -5,121 +5,138 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Writing Systems</title>
 <style>
-* { box-sizing: border-box; }
-
+* {
+  box-sizing: border-box;
+}
 body {
   margin: 0;
-  padding: 20px;
+  padding: 30px 16px;
   font-family: Arial, sans-serif;
-  background: #f3f4f6;
-  color: #222;
+  background: #f5f5f5;
+  color: #252525;
 }
-
-.card {
-  max-width: 560px;
-  margin: 35px auto;
-  padding: 28px;
+.container {
+  max-width: 620px;
+  margin: 30px auto;
+  padding: 30px;
   background: white;
-  border-radius: 16px;
-  box-shadow: 0 4px 18px rgba(0,0,0,.07);
+  border-radius: 14px;
+  box-shadow: 0 3px 15px rgba(0,0,0,0.07);
 }
-
-h1, h2 { text-align: center; }
-
-p { line-height: 1.5; }
-
+h1, h2 {
+  text-align: center;
+}
+p {
+  line-height: 1.6;
+}
+button, select, input {
+  font: inherit;
+}
 button {
-  width: 100%;
-  padding: 13px;
-  margin-top: 15px;
-  border: 0;
-  border-radius: 9px;
-  background: #3157a4;
+  padding: 12px 20px;
+  margin: 7px 5px;
+  border: none;
+  border-radius: 8px;
+  background: #344f75;
   color: white;
-  font-size: 16px;
   cursor: pointer;
 }
-
-button:hover { background: #244584; }
-
-.question { margin-top: 25px; }
-
-.question-title {
+button:hover {
+  background: #253c5c;
+}
+.language-buttons {
+  text-align: center;
+  margin-top: 25px;
+}
+.question {
+  margin: 24px 0;
+}
+.question label {
   display: block;
+  margin-bottom: 9px;
   font-weight: bold;
-  margin-bottom: 12px;
 }
-
-.option {
-  display: block;
-  padding: 10px;
-  margin: 7px 0;
-  background: #f6f7fa;
-  border-radius: 8px;
-}
-
-.option input { margin-right: 9px; }
-
-input[type="text"] {
+select, input {
   width: 100%;
   padding: 11px;
-  margin-top: 8px;
   border: 1px solid #ccc;
-  border-radius: 8px;
-  font-size: 15px;
+  border-radius: 7px;
+  background: white;
 }
-
-.hidden { display: none; }
-
-.note {
-  color: #666;
-  font-size: 13px;
-  text-align: center;
-  margin-top: 18px;
+.hidden {
+  display: none;
+}
+#otherLanguage {
+  margin-top: 10px;
 }
 </style>
 </head>
 
 <body>
 
-<div class="card" id="languageScreen">
-  <h1>Writing Systems</h1>
-  <p id="chooseText" style="text-align:center;">
-    Пожалуйста, выберите язык
-  </p>
-  <button onclick="chooseLanguage('ru')">Русский</button>
-  <button onclick="chooseLanguage('zh')">中文</button>
-</div>
+<div class="container">
 
-<div class="card hidden" id="formScreen">
-  <h2 id="formTitle"></h2>
-  <p id="formDescription"></p>
+  <section id="languageScreen">
+    <h1>Writing Systems</h1>
+    <p id="languagePrompt" style="text-align:center;">
+      Пожалуйста, выберите язык.
+    </p>
 
-  <form id="participantForm">
-
-    <div class="question">
-      <span class="question-title" id="ageTitle"></span>
-      <div id="ageOptions"></div>
+    <div class="language-buttons">
+      <button onclick="chooseLanguage('ru')">Русский</button>
+      <button onclick="chooseLanguage('zh')">中文</button>
     </div>
+  </section>
 
-    <div class="question">
-      <span class="question-title" id="languageTitle"></span>
-      <div id="languageOptions"></div>
-      <input type="text" id="otherLanguage" class="hidden">
-    </div>
+  <section id="questionnaire" class="hidden">
+    <h2 id="formTitle"></h2>
 
-    <div class="question">
-      <span class="question-title" id="educationTitle"></span>
-      <div id="educationOptions"></div>
-    </div>
+    <form id="participantForm">
 
-    <button type="submit" id="submitButton"></button>
-  </form>
-</div>
+      <div class="question">
+        <label id="ageLabel" for="age"></label>
+        <select id="age" required>
+          <option value="" selected disabled id="agePlaceholder"></option>
+          <option value="14-17">14–17</option>
+          <option value="18-23">18–23</option>
+          <option value="24-30">24–30</option>
+          <option value="31-50">31–50</option>
+          <option value="51-99">51–99</option>
+        </select>
+      </div>
 
-<div class="card hidden" id="instructionScreen">
-  <h2 id="instructionTitle"></h2>
-  <p id="instructionText"></p>
+      <div class="question">
+        <label id="languageLabel" for="otherLanguages"></label>
+        <select id="otherLanguages" required onchange="handleLanguageChange()">
+          <option value="" selected disabled id="otherPlaceholder"></option>
+        </select>
+        <input
+          id="otherLanguage"
+          class="hidden"
+          type="text"
+          placeholder=""
+        >
+      </div>
+
+      <div class="question">
+        <label id="educationLabel" for="education"></label>
+        <select id="education" required>
+          <option value="" selected disabled id="educationPlaceholder"></option>
+        </select>
+      </div>
+
+      <div style="text-align:center;">
+        <button type="submit" id="continueButton"></button>
+      </div>
+
+    </form>
+  </section>
+
+  <section id="nextScreen" class="hidden">
+    <h2 id="nextTitle"></h2>
+    <p id="nextMessage"></p>
+  </section>
+
 </div>
 
 <script>
@@ -127,96 +144,65 @@ let currentLanguage = "ru";
 
 const translations = {
   ru: {
-    choose: "Пожалуйста, выберите язык",
+    prompt: "Пожалуйста, выберите язык.",
     formTitle: "Анкета участника",
-    formDescription: "Пожалуйста, ответьте на несколько вопросов.",
-    age: "1. Выберите свою возрастную категорию:",
-    ages: [
-      "14–17 лет",
-      "18–23 года",
-      "24–30 лет",
-      "31–50 лет",
-      "51–99 лет"
-    ],
-    languages: "2. Какими языками вы владеете помимо родного?",
-    languageOptions: [
-      "Не владею другими языками",
-      "Английский",
-      "Китайский",
-      "Другой язык"
-    ],
-    otherPlaceholder: "Укажите другой язык",
-    education: "3. Каково ваше образование сейчас?",
-    educationOptions: [
-      "Учусь в школе",
-      "Учусь в колледже",
-      "Учусь в университете",
-      "Окончил(а) университет",
-      "Сейчас нигде не учусь",
-      "Другое"
-    ],
-    submit: "Продолжить",
-    error: "Пожалуйста, ответьте на все вопросы.",
-    otherError: "Пожалуйста, укажите другой язык.",
-    instructionTitle: "Инструкция",
-    instructionText:
-      "Анкета заполнена. Инструкция к эксперименту будет добавлена на следующем этапе разработки."
+    age: "Ваш возраст:",
+    agePlaceholder: "Выберите возраст",
+    other: "Какими другими языками вы владеете, помимо родного?",
+    otherPlaceholder: "Выберите вариант",
+    noOther: "Не владею другими языками",
+    english: "Английский",
+    chinese: "Китайский",
+    another: "Другой язык",
+    otherInput: "Введите название языка",
+    education: "Ваш уровень образования:",
+    educationPlaceholder: "Выберите вариант",
+    school: "Учусь в школе",
+    college: "Учусь в колледже",
+    university: "Учусь в университете",
+    graduated: "Окончил(а) университет",
+    notStudying: "Сейчас нигде не учусь",
+    otherEducation: "Другое",
+    continue: "Продолжить",
+    nextTitle: "Спасибо!",
+    nextMessage: "Следующий этап эксперимента будет добавлен позже."
   },
 
   zh: {
-    choose: "请选择语言",
+    prompt: "请选择界面语言。",
     formTitle: "参与者问卷",
-    formDescription: "请回答以下几个问题。",
-    age: "1. 您属于哪个年龄段？",
-    ages: [
-      "14–17岁",
-      "18–23岁",
-      "24–30岁",
-      "31–50岁",
-      "51–99岁"
-    ],
-    languages: "2. 除母语以外，您还掌握哪些语言？",
-    languageOptions: [
-      "不会其他语言",
-      "英语",
-      "俄语",
-      "其他语言"
-    ],
-    otherPlaceholder: "请填写其他语言的名称",
-    education: "3. 您目前的受教育情况是？",
-    educationOptions: [
-      "正在上中学",
-      "正在上职业学校或专科学校",
-      "正在上大学",
-      "已经大学毕业",
-      "目前没有在校学习",
-      "其他"
-    ],
-    submit: "继续",
-    error: "请回答所有问题。",
-    otherError: "请填写其他语言的名称。",
-    instructionTitle: "实验说明",
-    instructionText:
-      "问卷已完成。实验说明将在网站开发的下一阶段添加。"
+    age: "您的年龄：",
+    agePlaceholder: "请选择年龄",
+    other: "除了母语以外，您还掌握哪些语言？",
+    otherPlaceholder: "请选择",
+    noOther: "不会其他语言",
+    english: "英语",
+    chinese: "俄语",
+    another: "其他语言",
+    otherInput: "请输入语言名称",
+    education: "您的教育程度：",
+    educationPlaceholder: "请选择",
+    school: "正在上中学",
+    college: "正在上职业学校或学院",
+    university: "正在上大学",
+    graduated: "已大学毕业",
+    notStudying: "目前没有在学习",
+    otherEducation: "其他",
+    continue: "继续",
+    nextTitle: "谢谢！",
+    nextMessage: "实验的下一阶段将在之后添加。"
   }
 };
 
-function makeOptions(containerId, options, name, type) {
-  const container = document.getElementById(containerId);
-  container.innerHTML = "";
+function makeOptions(selectId, options) {
+  const select = document.getElementById(selectId);
+  select.innerHTML = "";
 
-  options.forEach(option => {
-    const label = document.createElement("label");
-    label.className = "option";
-
-    const input = document.createElement("input");
-    input.type = type;
-    input.name = name;
-    input.value = option;
-
-    label.appendChild(input);
-    label.appendChild(document.createTextNode(option));
-    container.appendChild(label);
+  options.forEach(item => {
+    const option = document.createElement("option");
+    option.value = item.value;
+    option.textContent = item.text;
+    select.appendChild(option);
   });
 }
 
@@ -224,99 +210,72 @@ function chooseLanguage(language) {
   currentLanguage = language;
   const t = translations[language];
 
-  document.documentElement.lang =
-    language === "ru" ? "ru" : "zh-CN";
-
   document.getElementById("languageScreen").classList.add("hidden");
-  document.getElementById("formScreen").classList.remove("hidden");
+  document.getElementById("questionnaire").classList.remove("hidden");
 
   document.getElementById("formTitle").textContent = t.formTitle;
-  document.getElementById("formDescription").textContent = t.formDescription;
-  document.getElementById("ageTitle").textContent = t.age;
-  document.getElementById("languageTitle").textContent = t.languages;
-  document.getElementById("educationTitle").textContent = t.education;
-  document.getElementById("submitButton").textContent = t.submit;
-  document.getElementById("otherLanguage").placeholder = t.otherPlaceholder;
+  document.getElementById("ageLabel").textContent = t.age;
+  document.getElementById("agePlaceholder").textContent = t.agePlaceholder;
+  document.getElementById("languageLabel").textContent = t.other;
+  document.getElementById("otherPlaceholder").textContent = t.otherPlaceholder;
+  document.getElementById("educationLabel").textContent = t.education;
+  document.getElementById("educationPlaceholder").textContent = t.educationPlaceholder;
+  document.getElementById("continueButton").textContent = t.continue;
 
-  makeOptions("ageOptions", t.ages, "age", "radio");
-  makeOptions("languageOptions", t.languageOptions, "languages", "checkbox");
-  makeOptions("educationOptions", t.educationOptions, "education", "radio");
+  document.getElementById("otherLanguage").placeholder = t.otherInput;
 
-  document.getElementById("otherLanguage").value = "";
-  document.getElementById("otherLanguage").classList.add("hidden");
+  const languageOptions = language === "ru"
+    ? [
+        {value: "none", text: t.noOther},
+        {value: "english", text: t.english},
+        {value: "chinese", text: t.chinese},
+        {value: "other", text: t.another}
+      ]
+    : [
+        {value: "none", text: t.noOther},
+        {value: "english", text: t.english},
+        {value: "russian", text: t.chinese},
+        {value: "other", text: t.another}
+      ];
 
-  document.querySelectorAll('input[name="languages"]').forEach(input => {
-    input.addEventListener("change", handleLanguageChange);
-  });
+  makeOptions("otherLanguages", languageOptions);
+
+  const educationOptions = [
+    {value: "school", text: t.school},
+    {value: "college", text: t.college},
+    {value: "university", text: t.university},
+    {value: "graduated", text: t.graduated},
+    {value: "not_studying", text: t.notStudying},
+    {value: "other", text: t.otherEducation}
+  ];
+
+  makeOptions("education", educationOptions);
 }
 
-function handleLanguageChange(event) {
+function handleLanguageChange() {
+  const value = document.getElementById("otherLanguages").value;
+  const field = document.getElementById("otherLanguage");
+
+  if (value === "other") {
+    field.classList.remove("hidden");
+    field.required = true;
+  } else {
+    field.classList.add("hidden");
+    field.required = false;
+    field.value = "";
+  }
+}
+
+document.getElementById("participantForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+
   const t = translations[currentLanguage];
-  const noneOption = t.languageOptions[0];
 
-  const noneInput = [...document.querySelectorAll(
-    'input[name="languages"]'
-  )].find(input => input.value === noneOption);
+  document.getElementById("questionnaire").classList.add("hidden");
+  document.getElementById("nextScreen").classList.remove("hidden");
 
-  const otherOption = t.languageOptions[3];
-
-  if (event.target.value === noneOption && event.target.checked) {
-    document.querySelectorAll('input[name="languages"]').forEach(input => {
-      if (input !== event.target) input.checked = false;
-    });
-  } else if (event.target.value !== noneOption && event.target.checked) {
-    noneInput.checked = false;
-  }
-
-  const otherSelected = [...document.querySelectorAll(
-    'input[name="languages"]:checked'
-  )].some(input => input.value === otherOption);
-
-  document.getElementById("otherLanguage")
-    .classList.toggle("hidden", !otherSelected);
-}
-
-document.getElementById("participantForm").addEventListener(
-  "submit",
-  function(event) {
-    event.preventDefault();
-
-    const t = translations[currentLanguage];
-
-    const age = document.querySelector('input[name="age"]:checked');
-    const education = document.querySelector(
-      'input[name="education"]:checked'
-    );
-    const languages = [...document.querySelectorAll(
-      'input[name="languages"]:checked'
-    )];
-
-    if (!age || !education || languages.length === 0) {
-      alert(t.error);
-      return;
-    }
-
-    const otherSelected = languages.some(
-      input => input.value === t.languageOptions[3]
-    );
-
-    if (
-      otherSelected &&
-      !document.getElementById("otherLanguage").value.trim()
-    ) {
-      alert(t.otherError);
-      return;
-    }
-
-    document.getElementById("formScreen").classList.add("hidden");
-    document.getElementById("instructionScreen").classList.remove("hidden");
-
-    document.getElementById("instructionTitle").textContent =
-      t.instructionTitle;
-
-    document.getElementById("instructionText").textContent =
-      t.instructionText;
-  }
+  document.getElementById("nextTitle").textContent = t.nextTitle;
+  document.getElementById("nextMessage").textContent = t.nextMessage;
 });
 </script>
 
