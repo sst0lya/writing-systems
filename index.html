@@ -1,108 +1,102 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Writing Systems</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f4f6fa;
-      color: #263248;
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-      box-sizing: border-box;
-    }
-    main {
-      background: white;
-      max-width: 520px;
-      width: 100%;
-      padding: 32px 24px;
-      border-radius: 18px;
-      text-align: center;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.07);
-    }
-    h1 { font-size: 28px; }
-    p { line-height: 1.6; }
-    button {
-      font-size: 17px;
-      padding: 12px 22px;
-      margin: 8px;
-      border: 1px solid #cbd3df;
-      border-radius: 10px;
-      background: white;
-      cursor: pointer;
-    }
-    button.selected, #continue {
-      background: #315da8;
-      color: white;
-      border-color: #315da8;
-    }
-    #continue { margin-top: 20px; }
-  </style>
-</head>
-<body>
-  <main>
-    <h1 id="title">Writing Systems</h1>
-    <p id="subtitle">Выберите язык / 请选择语言</p>
+function chooseLanguage(language) {
+  currentLanguage = language;
+  const t = translations[language];
 
-    <div>
-      <button id="ru" class="selected" onclick="setLanguage('ru')">
-        Русский
-      </button>
-      <button id="zh" onclick="setLanguage('zh')">
-        中文
-      </button>
-    </div>
+  document.documentElement.lang = language === "ru" ? "ru" : "zh-CN";
+  document.getElementById("languageScreen").classList.add("hidden");
+  document.getElementById("formScreen").classList.remove("hidden");
 
-    <p id="description">
-      Добро пожаловать! Это исследовательский эксперимент,
-      посвящённый зрительной памяти.
-    </p>
+  document.getElementById("formTitle").textContent = t.formTitle;
+  document.getElementById("formDescription").textContent = t.formDescription;
+  document.getElementById("ageTitle").textContent = t.age;
+  document.getElementById("languageTitle").textContent = t.languages;
+  document.getElementById("educationTitle").textContent = t.education;
+  document.getElementById("submitButton").textContent = t.submit;
+  document.getElementById("otherLanguage").placeholder = t.otherPlaceholder;
 
-    <button id="continue" onclick="start()">
-      Продолжить
-    </button>
-  </main>
+  makeOptions("ageOptions", t.ages, "age", "radio");
+  makeOptions("languageOptions", t.languageOptions, "languages", "checkbox");
+  makeOptions("educationOptions", t.educationOptions, "education", "radio");
 
-  <script>
-    let language = "ru";
+  document.getElementById("participantForm").reset();
+  document.getElementById("otherLanguage").classList.add("hidden");
 
-    const translations = {
-      ru: {
-        subtitle: "Выберите язык",
-        description: "Добро пожаловать! Это исследовательский эксперимент, посвящённый зрительной памяти.",
-        continue: "Продолжить"
-      },
-      zh: {
-        subtitle: "请选择语言",
-        description: "欢迎参加！这是一个关于视觉记忆的研究实验。",
-        continue: "继续"
-      }
-    };
+  document.querySelectorAll('input[name="languages"]').forEach(input => {
+    input.addEventListener("change", handleLanguageChange);
+  });
+}
 
-    function setLanguage(lang) {
-      language = lang;
-      document.documentElement.lang = lang;
-      document.getElementById("subtitle").textContent =
-        translations[lang].subtitle;
-      document.getElementById("description").textContent =
-        translations[lang].description;
-      document.getElementById("continue").textContent =
-        translations[lang].continue;
-      document.getElementById("ru").classList.toggle("selected", lang === "ru");
-      document.getElementById("zh").classList.toggle("selected", lang === "zh");
-    }
+function makeOptions(containerId, options, name, type) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = "";
 
-    function start() {
-      alert(language === "ru"
-        ? "Спасибо! Следующий этап эксперимента мы добавим позже."
-        : "谢谢！实验的下一部分将在之后添加。");
-    }
-  </script>
+  options.forEach((option, index) => {
+    const label = document.createElement("label");
+    label.className = "option";
+
+    const input = document.createElement("input");
+    input.type = type;
+    input.name = name;
+    input.value = option;
+
+    label.appendChild(input);
+    label.appendChild(document.createTextNode(option));
+    container.appendChild(label);
+  });
+}
+
+function handleLanguageChange() {
+  const t = translations[currentLanguage];
+  const selected = [...document.querySelectorAll('input[name="languages"]:checked')];
+  const noneOption = t.languageOptions[0];
+  const otherOption = t.languageOptions[3];
+
+  if (this.value === noneOption && this.checked) {
+    document.querySelectorAll('input[name="languages"]').forEach(input => {
+      if (input !== this) input.checked = false;
+    });
+  } else if (this.value !== noneOption && this.checked) {
+    document.querySelector('input[name="languages"]').checked = false;
+  }
+
+  const otherSelected = [...document.querySelectorAll('input[name="languages"]:checked')]
+    .some(input => input.value === otherOption);
+
+  document.getElementById("otherLanguage").classList.toggle("hidden", !otherSelected);
+}
+
+document.getElementById("participantForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const t = translations[currentLanguage];
+  const age = document.querySelector('input[name="age"]:checked');
+  const education = document.querySelector('input[name="education"]:checked');
+  const languages = [...document.querySelectorAll('input[name="languages"]:checked')];
+
+  if (!age || !education || languages.length === 0) {
+    alert(currentLanguage === "ru"
+      ? "Пожалуйста, ответьте на все вопросы."
+      : "请回答所有问题。");
+    return;
+  }
+
+  const otherSelected = languages.some(input =>
+    input.value === t.languageOptions[3]
+  );
+
+  if (otherSelected && !document.getElementById("otherLanguage").value.trim()) {
+    alert(currentLanguage === "ru"
+      ? "Пожалуйста, укажите другой язык."
+      : "请填写其他语言的名称。");
+    return;
+  }
+
+  document.getElementById("formScreen").classList.add("hidden");
+  document.getElementById("instructionScreen").classList.remove("hidden");
+  document.getElementById("instructionTitle").textContent = t.instructionTitle;
+  document.getElementById("instructionText").textContent = t.instructionText;
+});
+</script>
+
 </body>
 </html>
