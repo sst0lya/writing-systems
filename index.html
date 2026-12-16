@@ -4,10 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Writing Systems</title>
+
 <style>
 * {
   box-sizing: border-box;
 }
+
 body {
   margin: 0;
   padding: 30px 16px;
@@ -15,6 +17,7 @@ body {
   background: #f5f5f5;
   color: #252525;
 }
+
 .container {
   max-width: 620px;
   margin: 30px auto;
@@ -23,15 +26,19 @@ body {
   border-radius: 14px;
   box-shadow: 0 3px 15px rgba(0,0,0,0.07);
 }
+
 h1, h2 {
   text-align: center;
 }
+
 p {
   line-height: 1.6;
 }
+
 button, select, input {
   font: inherit;
 }
+
 button {
   padding: 12px 20px;
   margin: 7px 5px;
@@ -41,21 +48,26 @@ button {
   color: white;
   cursor: pointer;
 }
+
 button:hover {
   background: #253c5c;
 }
+
 .language-buttons {
   text-align: center;
   margin-top: 25px;
 }
+
 .question {
   margin: 24px 0;
 }
+
 .question label {
   display: block;
   margin-bottom: 9px;
   font-weight: bold;
 }
+
 select, input {
   width: 100%;
   padding: 11px;
@@ -63,11 +75,18 @@ select, input {
   border-radius: 7px;
   background: white;
 }
+
 .hidden {
   display: none;
 }
+
 #otherLanguage {
   margin-top: 10px;
+}
+
+.instruction-list {
+  line-height: 1.8;
+  padding-left: 24px;
 }
 </style>
 </head>
@@ -76,10 +95,13 @@ select, input {
 
 <div class="container">
 
+  <!-- Выбор языка -->
+
   <section id="languageScreen">
     <h1>Writing Systems</h1>
-    <p id="languagePrompt" style="text-align:center;">
-      Пожалуйста, выберите язык.
+
+    <p style="text-align:center;">
+      Выберите язык | 请选择语言
     </p>
 
     <div class="language-buttons">
@@ -88,6 +110,9 @@ select, input {
     </div>
   </section>
 
+
+  <!-- Анкета -->
+
   <section id="questionnaire" class="hidden">
     <h2 id="formTitle"></h2>
 
@@ -95,34 +120,27 @@ select, input {
 
       <div class="question">
         <label id="ageLabel" for="age"></label>
-        <select id="age" required>
-          <option value="" selected disabled id="agePlaceholder"></option>
-          <option value="14-17">14–17</option>
-          <option value="18-23">18–23</option>
-          <option value="24-30">24–30</option>
-          <option value="31-50">31–50</option>
-          <option value="51-99">51–99</option>
-        </select>
+        <select id="age" required></select>
       </div>
 
       <div class="question">
         <label id="languageLabel" for="otherLanguages"></label>
-        <select id="otherLanguages" required onchange="handleLanguageChange()">
-          <option value="" selected disabled id="otherPlaceholder"></option>
+        <select
+          id="otherLanguages"
+          required
+          onchange="handleLanguageChange()">
         </select>
+
         <input
           id="otherLanguage"
           class="hidden"
           type="text"
-          placeholder=""
-        >
+          placeholder="">
       </div>
 
       <div class="question">
         <label id="educationLabel" for="education"></label>
-        <select id="education" required>
-          <option value="" selected disabled id="educationPlaceholder"></option>
-        </select>
+        <select id="education" required></select>
       </div>
 
       <div style="text-align:center;">
@@ -132,6 +150,29 @@ select, input {
     </form>
   </section>
 
+
+  <!-- Общая инструкция -->
+
+  <section id="instructionScreen" class="hidden">
+    <h2 id="instructionTitle"></h2>
+
+    <p id="instructionIntro"></p>
+
+    <ol class="instruction-list">
+      <li id="instruction1"></li>
+      <li id="instruction2"></li>
+      <li id="instruction3"></li>
+      <li id="instruction4"></li>
+    </ol>
+
+    <div style="text-align:center; margin-top:25px;">
+      <button id="startButton" onclick="startExperiment()"></button>
+    </div>
+  </section>
+
+
+  <!-- Временный экран после инструкции -->
+
   <section id="nextScreen" class="hidden">
     <h2 id="nextTitle"></h2>
     <p id="nextMessage"></p>
@@ -139,15 +180,20 @@ select, input {
 
 </div>
 
+
 <script>
+
 let currentLanguage = "ru";
 
+
 const translations = {
+
   ru: {
-    prompt: "Пожалуйста, выберите язык.",
     formTitle: "Анкета участника",
+
     age: "Ваш возраст:",
     agePlaceholder: "Выберите возраст",
+
     other: "Какими другими языками вы владеете, помимо родного?",
     otherPlaceholder: "Выберите вариант",
     noOther: "Не владею другими языками",
@@ -155,6 +201,7 @@ const translations = {
     chinese: "Китайский",
     another: "Другой язык",
     otherInput: "Введите название языка",
+
     education: "Ваш уровень образования:",
     educationPlaceholder: "Выберите вариант",
     school: "Учусь в школе",
@@ -163,16 +210,29 @@ const translations = {
     graduated: "Окончил(а) университет",
     notStudying: "Сейчас нигде не учусь",
     otherEducation: "Другое",
+
     continue: "Продолжить",
+
+    instructionTitle: "Инструкция",
+    instructionIntro: "Вам предстоит пройти два задания на зрительное распознавание.",
+    instruction1: "Внимательно смотрите на изображения, которые будут появляться на экране.",
+    instruction2: "Старайтесь выполнять задания быстро и внимательно.",
+    instruction3: "Не обновляйте страницу и не закрывайте вкладку во время прохождения.",
+    instruction4: "Следуйте инструкциям на экране.",
+
+    start: "Начать",
+
     nextTitle: "Спасибо!",
-    nextMessage: "Следующий этап эксперимента будет добавлен позже."
+    nextMessage: "Задания будут добавлены на следующем этапе разработки."
   },
 
+
   zh: {
-    prompt: "请选择界面语言。",
     formTitle: "参与者问卷",
+
     age: "您的年龄：",
     agePlaceholder: "请选择年龄",
+
     other: "除了母语以外，您还掌握哪些语言？",
     otherPlaceholder: "请选择",
     noOther: "不会其他语言",
@@ -180,6 +240,7 @@ const translations = {
     chinese: "俄语",
     another: "其他语言",
     otherInput: "请输入语言名称",
+
     education: "您的教育程度：",
     educationPlaceholder: "请选择",
     school: "正在上中学",
@@ -188,15 +249,35 @@ const translations = {
     graduated: "已大学毕业",
     notStudying: "目前没有在学习",
     otherEducation: "其他",
+
     continue: "继续",
+
+    instructionTitle: "说明",
+    instructionIntro: "您将完成两项视觉识别任务。",
+    instruction1: "请仔细观察屏幕上出现的图像。",
+    instruction2: "请尽量快速、认真地完成任务。",
+    instruction3: "实验过程中请勿刷新页面或关闭浏览器标签页。",
+    instruction4: "请按照屏幕上的说明进行操作。",
+
+    start: "开始",
+
     nextTitle: "谢谢！",
-    nextMessage: "实验的下一阶段将在之后添加。"
+    nextMessage: "实验任务将在后续开发阶段添加。"
   }
+
 };
 
-function makeOptions(selectId, options) {
+
+function makeOptions(selectId, placeholder, options) {
   const select = document.getElementById(selectId);
   select.innerHTML = "";
+
+  const firstOption = document.createElement("option");
+  firstOption.value = "";
+  firstOption.textContent = placeholder;
+  firstOption.disabled = true;
+  firstOption.selected = true;
+  select.appendChild(firstOption);
 
   options.forEach(item => {
     const option = document.createElement("option");
@@ -206,23 +287,33 @@ function makeOptions(selectId, options) {
   });
 }
 
+
 function chooseLanguage(language) {
   currentLanguage = language;
+
   const t = translations[language];
 
   document.getElementById("languageScreen").classList.add("hidden");
   document.getElementById("questionnaire").classList.remove("hidden");
 
   document.getElementById("formTitle").textContent = t.formTitle;
-  document.getElementById("ageLabel").textContent = t.age;
-  document.getElementById("agePlaceholder").textContent = t.agePlaceholder;
-  document.getElementById("languageLabel").textContent = t.other;
-  document.getElementById("otherPlaceholder").textContent = t.otherPlaceholder;
-  document.getElementById("educationLabel").textContent = t.education;
-  document.getElementById("educationPlaceholder").textContent = t.educationPlaceholder;
-  document.getElementById("continueButton").textContent = t.continue;
 
+  document.getElementById("ageLabel").textContent = t.age;
+  document.getElementById("languageLabel").textContent = t.other;
+  document.getElementById("educationLabel").textContent = t.education;
+
+  document.getElementById("continueButton").textContent = t.continue;
   document.getElementById("otherLanguage").placeholder = t.otherInput;
+
+
+  makeOptions("age", t.agePlaceholder, [
+    {value: "14-17", text: "14–17"},
+    {value: "18-23", text: "18–23"},
+    {value: "24-30", text: "24–30"},
+    {value: "31-50", text: "31–50"},
+    {value: "51-99", text: "51–99"}
+  ]);
+
 
   const languageOptions = language === "ru"
     ? [
@@ -238,7 +329,8 @@ function chooseLanguage(language) {
         {value: "other", text: t.another}
       ];
 
-  makeOptions("otherLanguages", languageOptions);
+  makeOptions("otherLanguages", t.otherPlaceholder, languageOptions);
+
 
   const educationOptions = [
     {value: "school", text: t.school},
@@ -249,8 +341,9 @@ function chooseLanguage(language) {
     {value: "other", text: t.otherEducation}
   ];
 
-  makeOptions("education", educationOptions);
+  makeOptions("education", t.educationPlaceholder, educationOptions);
 }
+
 
 function handleLanguageChange() {
   const value = document.getElementById("otherLanguages").value;
@@ -265,18 +358,34 @@ function handleLanguageChange() {
     field.value = "";
   }
 }
-
-document.getElementById("participantForm").addEventListener("submit", function(event) {
+  document.getElementById("participantForm").addEventListener("submit", function(event) {
   event.preventDefault();
 
   const t = translations[currentLanguage];
 
   document.getElementById("questionnaire").classList.add("hidden");
+  document.getElementById("instructionScreen").classList.remove("hidden");
+
+  document.getElementById("instructionTitle").textContent = t.instructionTitle;
+  document.getElementById("instructionIntro").textContent = t.instructionIntro;
+  document.getElementById("instruction1").textContent = t.instruction1;
+  document.getElementById("instruction2").textContent = t.instruction2;
+  document.getElementById("instruction3").textContent = t.instruction3;
+  document.getElementById("instruction4").textContent = t.instruction4;
+  document.getElementById("startButton").textContent = t.start;
+});
+
+
+function startExperiment() {
+  const t = translations[currentLanguage];
+
+  document.getElementById("instructionScreen").classList.add("hidden");
   document.getElementById("nextScreen").classList.remove("hidden");
 
   document.getElementById("nextTitle").textContent = t.nextTitle;
   document.getElementById("nextMessage").textContent = t.nextMessage;
-});
+}
+
 </script>
 
 </body>
