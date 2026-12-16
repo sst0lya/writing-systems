@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Writing Systems</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6fa;
+      color: #263248;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    main {
+      background: white;
+      max-width: 520px;
+      width: 100%;
+      padding: 32px 24px;
+      border-radius: 18px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+    }
+    h1 { font-size: 28px; }
+    p { line-height: 1.6; }
+    button {
+      font-size: 17px;
+      padding: 12px 22px;
+      margin: 8px;
+      border: 1px solid #cbd3df;
+      border-radius: 10px;
+      background: white;
+      cursor: pointer;
+    }
+    button.selected, #continue {
+      background: #315da8;
+      color: white;
+      border-color: #315da8;
+    }
+    #continue { margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 id="title">Writing Systems</h1>
+    <p id="subtitle">Выберите язык / 请选择语言</p>
+
+    <div>
+      <button id="ru" class="selected" onclick="setLanguage('ru')">
+        Русский
+      </button>
+      <button id="zh" onclick="setLanguage('zh')">
+        中文
+      </button>
+    </div>
+
+    <p id="description">
+      Добро пожаловать! Это исследовательский эксперимент,
+      посвящённый зрительной памяти.
+    </p>
+
+    <button id="continue" onclick="start()">
+      Продолжить
+    </button>
+  </main>
+
+  <script>
+    let language = "ru";
+
+    const translations = {
+      ru: {
+        subtitle: "Выберите язык",
+        description: "Добро пожаловать! Это исследовательский эксперимент, посвящённый зрительной памяти.",
+        continue: "Продолжить"
+      },
+      zh: {
+        subtitle: "请选择语言",
+        description: "欢迎参加！这是一个关于视觉记忆的研究实验。",
+        continue: "继续"
+      }
+    };
+
+    function setLanguage(lang) {
+      language = lang;
+      document.documentElement.lang = lang;
+      document.getElementById("subtitle").textContent =
+        translations[lang].subtitle;
+      document.getElementById("description").textContent =
+        translations[lang].description;
+      document.getElementById("continue").textContent =
+        translations[lang].continue;
+      document.getElementById("ru").classList.toggle("selected", lang === "ru");
+      document.getElementById("zh").classList.toggle("selected", lang === "zh");
+    }
+
+    function start() {
+      alert(language === "ru"
+        ? "Спасибо! Следующий этап эксперимента мы добавим позже."
+        : "谢谢！实验的下一部分将在之后添加。");
+    }
+  </script>
+</body>
+</html>
