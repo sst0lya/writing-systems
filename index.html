@@ -1060,13 +1060,13 @@ function showTask2Key() {
 
 
 // Видимый обратный отсчёт.
-// Продолжительность показа ключа — ровно 15 секунд.
+// Продолжительность показа ключа — ровно 10 секунд.
 
 function startVisibleTimer() {
   clearInterval(timerInterval);
   clearTimeout(timerTimeout);
 
-  const duration = 15000;
+  const duration = 10000;
   const startTime = performance.now();
   const endTime = startTime + duration;
 
@@ -1100,7 +1100,7 @@ function startVisibleTimer() {
 }
 
 
-// После 15 секунд показываем пять вариантов.
+// После 10 секунд показываем пять вариантов.
 
 function showTask2Options() {
   clearInterval(timerInterval);
