@@ -10,93 +10,260 @@
   box-sizing: border-box;
 }
 
+:root {
+  --cream: #faf6ed;
+  --card: #fffdf8;
+  --beige: #eee4d2;
+  --yellow: #f3e5b9;
+  --yellow-dark: #c5a96c;
+  --brown: #51483d;
+  --muted: #8d8171;
+  --border: #e8dfd1;
+}
+
 body {
   margin: 0;
-  padding: 30px 16px;
+  padding: 24px 16px;
+  min-height: 100vh;
   font-family: Arial, sans-serif;
-  background: #f5f5f5;
-  color: #252525;
+  background: var(--cream);
+  color: var(--brown);
 }
 
 .container {
+  width: 100%;
   max-width: 620px;
-  margin: 30px auto;
-  padding: 30px;
-  background: white;
-  border-radius: 14px;
-  box-shadow: 0 3px 15px rgba(0,0,0,0.07);
+  margin: 35px auto;
+  padding: 38px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  box-shadow: 0 8px 30px rgba(90, 75, 50, 0.06);
 }
 
 h1, h2 {
   text-align: center;
+  color: var(--brown);
+}
+
+h1 {
+  font-size: 30px;
+  letter-spacing: 0.3px;
+}
+
+h2 {
+  font-size: 23px;
+  margin-top: 0;
+  margin-bottom: 30px;
 }
 
 p {
-  line-height: 1.6;
+  line-height: 1.65;
 }
 
-button, select, input {
+button, input {
   font: inherit;
 }
 
 button {
-  padding: 12px 20px;
-  margin: 7px 5px;
-  border: none;
-  border-radius: 8px;
-  background: #344f75;
-  color: white;
+  border: 1px solid var(--yellow-dark);
+  border-radius: 12px;
+  background: var(--yellow);
+  color: var(--brown);
+  padding: 14px 20px;
   cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
 }
 
 button:hover {
-  background: #253c5c;
+  background: #ead9a9;
+}
+
+button:active {
+  transform: scale(0.98);
 }
 
 .language-buttons {
-  text-align: center;
-  margin-top: 25px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 28px;
 }
 
-.question {
-  margin: 24px 0;
-}
-
-.question label {
-  display: block;
-  margin-bottom: 9px;
+.language-buttons button {
+  width: 100%;
+  min-height: 52px;
+  margin: 0;
   font-weight: bold;
 }
 
-select, input {
-  width: 100%;
-  padding: 11px;
-  border: 1px solid #ccc;
-  border-radius: 7px;
-  background: white;
+.question {
+  margin: 28px 0;
 }
 
-select[multiple] {
-  min-height: 145px;
+.question-title {
+  display: block;
+  margin-bottom: 7px;
+  font-weight: bold;
+  font-size: 16px;
 }
 
-.field-hint {
+.question-hint {
+  color: var(--muted);
   font-size: 13px;
-  color: #666;
-  margin-top: 7px;
+  margin: 0 0 14px;
 }
 
-.hidden {
-  display: none;
+/* Варианты с круглым переключателем */
+
+.choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  padding: 12px 15px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #fffefa;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.choice:hover {
+  background: #faf4e7;
+}
+
+.choice.selected {
+  background: #f7f0df;
+  border-color: var(--yellow-dark);
+}
+
+.choice input {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border: 2px solid #c9bdab;
+  border-radius: 50%;
+  background: white;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.choice input:checked {
+  border-color: #a78b55;
+  background: #a78b55;
+}
+
+.choice input:checked::after {
+  content: "✓";
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+/* Варианты с квадратным чекбоксом */
+
+.choice.checkbox-choice input {
+  border-radius: 6px;
+}
+
+.choice.checkbox-choice input:checked {
+  background: #a78b55;
+  border-color: #a78b55;
+}
+
+.choice-text {
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+input[type="text"] {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: white;
+  color: var(--brown);
+  outline: none;
+}
+
+input[type="text"]:focus {
+  border-color: var(--yellow-dark);
+  box-shadow: 0 0 0 3px rgba(197, 169, 108, 0.15);
 }
 
 #otherLanguage {
-  margin-top: 10px;
+  margin-top: 12px;
+}
+
+.continue-area {
+  text-align: center;
+  margin-top: 32px;
+}
+
+.main-button {
+  width: 100%;
+  max-width: 260px;
+  min-height: 52px;
+  font-weight: bold;
+}
+
+.hidden {
+  display: none !important;
 }
 
 .instruction-list {
-  line-height: 1.8;
+  line-height: 1.9;
   padding-left: 24px;
+}
+
+.instruction-list li {
+  margin-bottom: 9px;
+}
+
+.field-error {
+  color: #a44f43;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+@media (max-width: 520px) {
+  body {
+    padding: 12px;
+  }
+
+  .container {
+    margin: 12px auto;
+    padding: 25px 19px;
+    border-radius: 18px;
+  }
+
+  h1 {
+    font-size: 26px;
+  }
+
+  h2 {
+    font-size: 21px;
+  }
+
+  .question {
+    margin: 24px 0;
+  }
+
+  .choice {
+    min-height: 48px;
+    padding: 12px;
+  }
 }
 </style>
 </head>
@@ -104,9 +271,6 @@ select[multiple] {
 <body>
 
 <div class="container">
-
-  <!-- Выбор языка -->
-
   <section id="languageScreen">
     <h1>Writing Systems</h1>
 
@@ -121,29 +285,22 @@ select[multiple] {
   </section>
 
 
-  <!-- Анкета -->
-
   <section id="questionnaire" class="hidden">
     <h2 id="formTitle"></h2>
 
     <form id="participantForm">
 
       <div class="question">
-        <label id="ageLabel" for="age"></label>
-        <select id="age" required></select>
+        <label class="question-title" id="ageLabel"></label>
+        <p class="question-hint" id="ageHint"></p>
+        <div class="choice-list" id="ageOptions"></div>
       </div>
 
       <div class="question">
-        <label id="languageLabel" for="otherLanguages"></label>
+        <label class="question-title" id="languageLabel"></label>
+        <p class="question-hint" id="languageHint"></p>
 
-        <select
-          id="otherLanguages"
-          multiple
-          required
-          onchange="handleLanguageChange()">
-        </select>
-
-        <p class="field-hint" id="languageHint"></p>
+        <div class="choice-list" id="languageOptions"></div>
 
         <input
           id="otherLanguage"
@@ -153,19 +310,18 @@ select[multiple] {
       </div>
 
       <div class="question">
-        <label id="educationLabel" for="education"></label>
-        <select id="education" required></select>
+        <label class="question-title" id="educationLabel"></label>
+        <p class="question-hint" id="educationHint"></p>
+        <div class="choice-list" id="educationOptions"></div>
       </div>
 
-      <div style="text-align:center;">
-        <button type="submit" id="continueButton"></button>
+      <div class="continue-area">
+        <button type="submit" class="main-button" id="continueButton"></button>
       </div>
 
     </form>
   </section>
 
-
-  <!-- Общая инструкция -->
 
   <section id="instructionScreen" class="hidden">
     <h2 id="instructionTitle"></h2>
@@ -179,13 +335,12 @@ select[multiple] {
       <li id="instruction4"></li>
     </ol>
 
-    <div style="text-align:center; margin-top:25px;">
-      <button id="startButton" onclick="startExperiment()"></button>
+    <div class="continue-area">
+      <button class="main-button" id="startButton"
+        onclick="startExperiment()"></button>
     </div>
   </section>
 
-
-  <!-- Временный экран после инструкции -->
 
   <section id="nextScreen" class="hidden">
     <h2 id="nextTitle"></h2>
@@ -199,26 +354,25 @@ select[multiple] {
 
 let currentLanguage = "ru";
 
-
 const translations = {
 
   ru: {
     formTitle: "Анкета участника",
 
-    age: "Ваш возраст:",
-    agePlaceholder: "Выберите возраст",
+    age: "Какова ваша возрастная категория?",
+    ageHint: "Выберите один вариант.",
+    ageOptions: ["13–17 лет", "18–23 года", "24–30 лет", "31–50 лет", "51–99 лет"],
 
     other: "Какими другими языками вы владеете, помимо родного?",
-    otherPlaceholder: "Выберите вариант",
-    languageHint: "Можно выбрать несколько вариантов. Для выбора нескольких удерживайте Ctrl.",
+    languageHint: "Можно выбрать несколько вариантов.",
     noOther: "Не владею другими языками",
     english: "Английский",
     chinese: "Китайский",
     another: "Другой язык",
     otherInput: "Введите название языка",
 
-    education: "Ваш уровень образования:",
-    educationPlaceholder: "Выберите вариант",
+    education: "Каков ваш уровень образования?",
+    educationHint: "Выберите один вариант.",
     school: "Учусь в школе",
     college: "Учусь в колледже",
     university: "Учусь в университете",
@@ -227,6 +381,10 @@ const translations = {
     otherEducation: "Другое",
 
     continue: "Продолжить",
+
+    selectError: "Пожалуйста, выберите вариант.",
+    languageError: "Пожалуйста, выберите хотя бы один язык.",
+    otherError: "Пожалуйста, укажите название языка.",
 
     instructionTitle: "Инструкция",
     instructionIntro: "Вам предстоит пройти два задания на зрительное распознавание.",
@@ -245,20 +403,21 @@ const translations = {
   zh: {
     formTitle: "参与者问卷",
 
-    age: "您的年龄：",
-    agePlaceholder: "请选择年龄",
+    age: "您的年龄属于哪个范围？",
+    ageHint: "请选择一个选项。",
+    ageOptions: ["13–17岁", "18–23岁", "24–30岁", "31–50岁", "51–99岁"],
 
     other: "除了母语以外，您还掌握哪些语言？",
-    otherPlaceholder: "请选择",
     languageHint: "可以选择多个选项。",
     noOther: "不会其他语言",
     english: "英语",
-    chinese: "俄语",
+    chinese: "汉语",
+    russian: "俄语",
     another: "其他语言",
     otherInput: "请输入语言名称",
 
-    education: "您的教育程度：",
-    educationPlaceholder: "请选择",
+    education: "您的教育程度是什么？",
+    educationHint: "请选择一个选项。",
     school: "正在上中学",
     college: "正在上职业学校或学院",
     university: "正在上大学",
@@ -267,6 +426,10 @@ const translations = {
     otherEducation: "其他",
 
     continue: "继续",
+
+    selectError: "请选择一个选项。",
+    languageError: "请选择至少一种语言。",
+    otherError: "请输入语言名称。",
 
     instructionTitle: "说明",
     instructionIntro: "您将完成两项视觉识别任务。",
@@ -284,35 +447,47 @@ const translations = {
 };
 
 
-function makeOptions(selectId, placeholder, options) {
-  const select = document.getElementById(selectId);
-  select.innerHTML = "";
-
-  const firstOption = document.createElement("option");
-  firstOption.value = "";
-  firstOption.textContent = placeholder;
-  firstOption.disabled = true;
-  firstOption.selected = true;
-  select.appendChild(firstOption);
+function createChoices(containerId, options, name, type, multiple = false) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = "";
 
   options.forEach(item => {
-    const option = document.createElement("option");
-    option.value = item.value;
-    option.textContent = item.text;
-    select.appendChild(option);
+    const label = document.createElement("label");
+    label.className = "choice" +
+      (type === "checkbox" ? " checkbox-choice" : "");
+
+    const input = document.createElement("input");
+    input.type = type;
+    input.name = name;
+    input.value = item.value;
+
+    if (!multiple) {
+      input.required = true;
+    }
+
+    const text = document.createElement("span");
+    text.className = "choice-text";
+    text.textContent = item.text;
+
+    input.addEventListener("change", () => {
+      updateChoiceStyles(container);
+
+      if (name === "languages") {
+        handleLanguageChange();
+      }
+    });
+
+    label.appendChild(input);
+    label.appendChild(text);
+    container.appendChild(label);
   });
 }
 
 
-function makeMultipleOptions(selectId, options) {
-  const select = document.getElementById(selectId);
-  select.innerHTML = "";
-
-  options.forEach(item => {
-    const option = document.createElement("option");
-    option.value = item.value;
-    option.textContent = item.text;
-    select.appendChild(option);
+function updateChoiceStyles(container) {
+  container.querySelectorAll(".choice").forEach(label => {
+    const input = label.querySelector("input");
+    label.classList.toggle("selected", input.checked);
   });
 }
 
@@ -328,21 +503,25 @@ function chooseLanguage(language) {
   document.getElementById("formTitle").textContent = t.formTitle;
 
   document.getElementById("ageLabel").textContent = t.age;
+  document.getElementById("ageHint").textContent = t.ageHint;
+
   document.getElementById("languageLabel").textContent = t.other;
+  document.getElementById("languageHint").textContent = t.languageHint;
+
   document.getElementById("educationLabel").textContent = t.education;
+  document.getElementById("educationHint").textContent = t.educationHint;
 
   document.getElementById("continueButton").textContent = t.continue;
   document.getElementById("otherLanguage").placeholder = t.otherInput;
-  document.getElementById("languageHint").textContent = t.languageHint;
 
 
-  makeOptions("age", t.agePlaceholder, [
-    {value: "14-17", text: "14–17"},
-    {value: "18-23", text: "18–23"},
-    {value: "24-30", text: "24–30"},
-    {value: "31-50", text: "31–50"},
-    {value: "51-99", text: "51–99"}
-  ]);
+  createChoices("ageOptions", [
+    {value: "13-17", text: t.ageOptions[0]},
+    {value: "18-23", text: t.ageOptions[1]},
+    {value: "24-30", text: t.ageOptions[2]},
+    {value: "31-50", text: t.ageOptions[3]},
+    {value: "51-99", text: t.ageOptions[4]}
+  ], "age", "radio");
 
 
   const languageOptions = language === "ru"
@@ -355,54 +534,58 @@ function chooseLanguage(language) {
     : [
         {value: "none", text: t.noOther},
         {value: "english", text: t.english},
-        {value: "russian", text: t.chinese},
+        {value: "russian", text: t.russian},
         {value: "other", text: t.another}
       ];
 
-  makeMultipleOptions("otherLanguages", languageOptions);
+  createChoices("languageOptions", languageOptions, "languages", "checkbox", true);
 
 
-  makeOptions("education", t.educationPlaceholder, [
+  createChoices("educationOptions", [
     {value: "school", text: t.school},
     {value: "college", text: t.college},
     {value: "university", text: t.university},
     {value: "graduated", text: t.graduated},
     {value: "not_studying", text: t.notStudying},
     {value: "other", text: t.otherEducation}
-  ]);
+  ], "education", "radio");
 
-  document.getElementById("otherLanguage").classList.add("hidden");
-  document.getElementById("otherLanguage").required = false;
-  document.getElementById("otherLanguage").value = "";
+
+  const otherField = document.getElementById("otherLanguage");
+  otherField.classList.add("hidden");
+  otherField.required = false;
+  otherField.value = "";
 }
 
 
 function handleLanguageChange() {
-  const select = document.getElementById("otherLanguages");
+  const container = document.getElementById("languageOptions");
   const field = document.getElementById("otherLanguage");
+  const checkboxes = Array.from(
+    container.querySelectorAll('input[type="checkbox"]')
+  );
 
-  const selected = Array.from(select.selectedOptions);
-  const noneOption = selected.find(option => option.value === "none");
+  const noneCheckbox = checkboxes.find(input => input.value === "none");
+  const otherCheckbox = checkboxes.find(input => input.value === "other");
 
-  // Если выбран вариант «Не владею другими языками»,
-  // остальные варианты снимаются.
+  const changed = document.activeElement;
 
-  if (noneOption && selected.length > 1) {
-    noneOption.selected = false;
+  if (changed === noneCheckbox && noneCheckbox.checked) {
+    checkboxes.forEach(input => {
+      if (input !== noneCheckbox) input.checked = false;
+    });
+  } else if (changed !== noneCheckbox && changed.checked) {
+    noneCheckbox.checked = false;
   }
 
-  // Если выбран «Не владею другими языками» отдельно,
-  // он остаётся единственным вариантом.
+  updateChoiceStyles(container);
 
-  const otherSelected = Array.from(select.selectedOptions)
-    .some(option => option.value === "other");
+  const otherSelected = otherCheckbox.checked;
 
-  if (otherSelected) {
-    field.classList.remove("hidden");
-    field.required = true;
-  } else {
-    field.classList.add("hidden");
-    field.required = false;
+  field.classList.toggle("hidden", !otherSelected);
+  field.required = otherSelected;
+
+  if (!otherSelected) {
     field.value = "";
   }
 
@@ -419,32 +602,27 @@ document.getElementById("participantForm").addEventListener("submit", function(e
   event.preventDefault();
 
   const form = this;
-  const languageSelect = document.getElementById("otherLanguages");
+  const t = translations[currentLanguage];
+
+  const languageCheckboxes = Array.from(
+    document.querySelectorAll('#languageOptions input[type="checkbox"]')
+  );
+
+  const selectedLanguages = languageCheckboxes.filter(input => input.checked);
+
   const otherLanguage = document.getElementById("otherLanguage");
 
-  const selectedLanguages = Array.from(languageSelect.selectedOptions)
-    .map(option => option.value);
-
-  // Проверка обязательного выбора языков.
-
   if (selectedLanguages.length === 0) {
-    languageSelect.setCustomValidity(
-      currentLanguage === "ru"
-        ? "Пожалуйста, выберите хотя бы один вариант."
-        : "请选择至少一个选项。"
-    );
+    languageCheckboxes[0].setCustomValidity(t.languageError);
   } else {
-    languageSelect.setCustomValidity("");
+    languageCheckboxes[0].setCustomValidity("");
   }
 
-  // Если выбран другой язык, необходимо указать его название.
-
-  if (selectedLanguages.includes("other") && !otherLanguage.value.trim()) {
-    otherLanguage.setCustomValidity(
-      currentLanguage === "ru"
-        ? "Пожалуйста, укажите название языка."
-        : "请输入语言名称。"
-    );
+  if (
+    selectedLanguages.some(input => input.value === "other") &&
+    !otherLanguage.value.trim()
+  ) {
+    otherLanguage.setCustomValidity(t.otherError);
   } else {
     otherLanguage.setCustomValidity("");
   }
@@ -453,8 +631,6 @@ document.getElementById("participantForm").addEventListener("submit", function(e
     form.reportValidity();
     return;
   }
-
-  const t = translations[currentLanguage];
 
   document.getElementById("questionnaire").classList.add("hidden");
   document.getElementById("instructionScreen").classList.remove("hidden");
