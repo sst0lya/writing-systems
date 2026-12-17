@@ -6,9 +6,7 @@
 <title>Writing Systems</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 :root {
   --cream: #faf6ed;
@@ -19,6 +17,8 @@
   --brown: #51483d;
   --muted: #8d8171;
   --border: #e8dfd1;
+  --green: #b8d5b1;
+  --red: #e8b8ad;
 }
 
 body {
@@ -32,13 +32,13 @@ body {
 
 .container {
   width: 100%;
-  max-width: 620px;
+  max-width: 700px;
   margin: 35px auto;
   padding: 38px;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 22px;
-  box-shadow: 0 8px 30px rgba(90, 75, 50, 0.06);
+  box-shadow: 0 8px 30px rgba(90,75,50,0.06);
 }
 
 h1, h2 {
@@ -46,24 +46,12 @@ h1, h2 {
   color: var(--brown);
 }
 
-h1 {
-  font-size: 30px;
-  letter-spacing: 0.3px;
-}
+h1 { font-size: 30px; }
+h2 { font-size: 23px; margin: 0 0 25px; }
 
-h2 {
-  font-size: 23px;
-  margin-top: 0;
-  margin-bottom: 30px;
-}
+p { line-height: 1.65; }
 
-p {
-  line-height: 1.65;
-}
-
-button, input {
-  font: inherit;
-}
+button, input { font: inherit; }
 
 button {
   border: 1px solid var(--yellow-dark);
@@ -75,13 +63,8 @@ button {
   transition: background 0.2s, transform 0.2s;
 }
 
-button:hover {
-  background: #ead9a9;
-}
-
-button:active {
-  transform: scale(0.98);
-}
+button:hover { background: #ead9a9; }
+button:active { transform: scale(0.98); }
 
 .language-buttons {
   display: grid;
@@ -97,9 +80,7 @@ button:active {
   font-weight: bold;
 }
 
-.question {
-  margin: 28px 0;
-}
+.question { margin: 28px 0; }
 
 .question-title {
   display: block;
@@ -113,8 +94,6 @@ button:active {
   font-size: 13px;
   margin: 0 0 14px;
 }
-
-/* Варианты с круглым переключателем */
 
 .choice-list {
   display: flex;
@@ -132,12 +111,9 @@ button:active {
   border-radius: 12px;
   background: #fffefa;
   cursor: pointer;
-  transition: background 0.2s, border-color 0.2s;
 }
 
-.choice:hover {
-  background: #faf4e7;
-}
+.choice:hover { background: #faf4e7; }
 
 .choice.selected {
   background: #f7f0df;
@@ -171,16 +147,7 @@ button:active {
   font-weight: bold;
 }
 
-/* Варианты с квадратным чекбоксом */
-
-.choice.checkbox-choice input {
-  border-radius: 6px;
-}
-
-.choice.checkbox-choice input:checked {
-  background: #a78b55;
-  border-color: #a78b55;
-}
+.choice.checkbox-choice input { border-radius: 6px; }
 
 .choice-text {
   font-size: 15px;
@@ -199,12 +166,10 @@ input[type="text"] {
 
 input[type="text"]:focus {
   border-color: var(--yellow-dark);
-  box-shadow: 0 0 0 3px rgba(197, 169, 108, 0.15);
+  box-shadow: 0 0 0 3px rgba(197,169,108,0.15);
 }
 
-#otherLanguage {
-  margin-top: 12px;
-}
+#otherLanguage { margin-top: 12px; }
 
 .continue-area {
   text-align: center;
@@ -218,52 +183,118 @@ input[type="text"]:focus {
   font-weight: bold;
 }
 
-.hidden {
-  display: none !important;
-}
+.hidden { display: none !important; }
 
 .instruction-list {
   line-height: 1.9;
   padding-left: 24px;
 }
 
-.instruction-list li {
-  margin-bottom: 9px;
+.instruction-list li { margin-bottom: 9px; }
+
+.instruction-text {
+  text-align: center;
+  line-height: 1.8;
+  margin: 20px 0;
 }
 
-.field-error {
-  color: #a44f43;
-  font-size: 13px;
-  margin-top: 8px;
+/* Первое задание */
+
+.task-intro {
+  text-align: center;
+  color: var(--muted);
+  margin-bottom: 22px;
+  line-height: 1.6;
+}
+
+.key-area {
+  width: 190px;
+  max-width: 65%;
+  margin: 0 auto 28px;
+  padding: 12px;
+  background: #faf5e9;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.key-area img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.options-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.option-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  aspect-ratio: 1;
+  padding: 5px;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #fffefa;
+}
+
+.option-button:hover {
+  background: #faf4e7;
+  border-color: var(--yellow-dark);
+}
+
+.option-button img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.option-button.correct {
+  background: var(--green);
+  border: 2px solid #83aa7c;
+}
+
+.option-button.incorrect {
+  background: var(--red);
+  border: 2px solid #c9877b;
+}
+
+.option-button:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.task-feedback {
+  text-align: center;
+  margin-top: 20px;
+  font-weight: bold;
 }
 
 @media (max-width: 520px) {
-  body {
-    padding: 12px;
-  }
+  body { padding: 12px; }
 
   .container {
     margin: 12px auto;
-    padding: 25px 19px;
+    padding: 25px 16px;
     border-radius: 18px;
   }
 
-  h1 {
-    font-size: 26px;
+  h1 { font-size: 26px; }
+  h2 { font-size: 21px; }
+
+  .options-grid { gap: 6px; }
+
+  .option-button {
+    padding: 3px;
+    border-radius: 8px;
   }
 
-  h2 {
-    font-size: 21px;
-  }
-
-  .question {
-    margin: 24px 0;
-  }
-
-  .choice {
-    min-height: 48px;
-    padding: 12px;
-  }
+  .key-area { width: 160px; }
 }
 </style>
 </head>
@@ -271,12 +302,12 @@ input[type="text"]:focus {
 <body>
 
 <div class="container">
+
+  <!-- Выбор языка -->
+
   <section id="languageScreen">
     <h1>Writing Systems</h1>
-
-    <p style="text-align:center;">
-      Выберите язык | 请选择语言
-    </p>
+    <p style="text-align:center;">Выберите язык | 请选择语言</p>
 
     <div class="language-buttons">
       <button onclick="chooseLanguage('ru')">Русский</button>
@@ -284,6 +315,8 @@ input[type="text"]:focus {
     </div>
   </section>
 
+
+  <!-- Анкета -->
 
   <section id="questionnaire" class="hidden">
     <h2 id="formTitle"></h2>
@@ -299,14 +332,10 @@ input[type="text"]:focus {
       <div class="question">
         <label class="question-title" id="languageLabel"></label>
         <p class="question-hint" id="languageHint"></p>
-
         <div class="choice-list" id="languageOptions"></div>
 
-        <input
-          id="otherLanguage"
-          class="hidden"
-          type="text"
-          placeholder="">
+        <input id="otherLanguage" class="hidden"
+          type="text" placeholder="">
       </div>
 
       <div class="question">
@@ -316,16 +345,18 @@ input[type="text"]:focus {
       </div>
 
       <div class="continue-area">
-        <button type="submit" class="main-button" id="continueButton"></button>
+        <button type="submit" class="main-button"
+          id="continueButton"></button>
       </div>
 
     </form>
   </section>
 
 
+  <!-- Общая инструкция -->
+
   <section id="instructionScreen" class="hidden">
     <h2 id="instructionTitle"></h2>
-
     <p id="instructionIntro"></p>
 
     <ol class="instruction-list">
@@ -337,14 +368,45 @@ input[type="text"]:focus {
 
     <div class="continue-area">
       <button class="main-button" id="startButton"
-        onclick="startExperiment()"></button>
+        onclick="showTaskInstruction()"></button>
     </div>
   </section>
 
 
-  <section id="nextScreen" class="hidden">
-    <h2 id="nextTitle"></h2>
-    <p id="nextMessage"></p>
+  <!-- Инструкция к первому заданию -->
+
+  <section id="taskInstructionScreen" class="hidden">
+    <h2 id="taskInstructionTitle"></h2>
+    <p class="instruction-text" id="taskInstructionText"></p>
+
+    <div class="continue-area">
+      <button class="main-button" id="taskInstructionButton"
+        onclick="startTask1()"></button>
+    </div>
+  </section>
+
+
+  <!-- Первое задание -->
+
+  <section id="task1Screen" class="hidden">
+    <h2 id="task1Title"></h2>
+    <p class="task-intro" id="task1Intro"></p>
+
+    <div class="key-area">
+      <img src="key.png" alt="Образец">
+    </div>
+
+    <div class="options-grid" id="optionsGrid"></div>
+
+    <p class="task-feedback" id="taskFeedback"></p>
+  </section>
+
+
+  <!-- Второе задание: временный экран -->
+
+  <section id="task2Screen" class="hidden">
+    <h2 id="task2Title"></h2>
+    <p id="task2Message"></p>
   </section>
 
 </div>
@@ -353,6 +415,8 @@ input[type="text"]:focus {
 <script>
 
 let currentLanguage = "ru";
+let taskAnswered = false;
+
 
 const translations = {
 
@@ -362,7 +426,6 @@ const translations = {
     age: "Какова ваша возрастная категория?",
     ageHint: "Выберите один вариант.",
     ageOptions: ["13–17 лет", "18–23 года", "24–30 лет", "31–50 лет", "51–99 лет"],
-
     other: "Какими другими языками вы владеете, помимо родного?",
     languageHint: "Можно выбрать несколько вариантов.",
     noOther: "Не владею другими языками",
@@ -382,7 +445,6 @@ const translations = {
 
     continue: "Продолжить",
 
-    selectError: "Пожалуйста, выберите вариант.",
     languageError: "Пожалуйста, выберите хотя бы один язык.",
     otherError: "Пожалуйста, укажите название языка.",
 
@@ -393,10 +455,19 @@ const translations = {
     instruction3: "Не обновляйте страницу и не закрывайте вкладку во время прохождения.",
     instruction4: "Следуйте инструкциям на экране.",
 
-    start: "Начать",
+    start: "Продолжить",
 
-    nextTitle: "Спасибо!",
-    nextMessage: "Задания будут добавлены на следующем этапе разработки."
+    taskInstructionTitle: "Задание 1",
+    taskInstructionText: "Сверху будет изображение-образец, а ниже — 25 вариантов. Ваша задача — выбрать изображение, полностью совпадающее с образцом, как можно быстрее.",
+    taskInstructionButton: "Начать задание",
+
+    task1Title: "Задание 1",
+    task1Intro: "Выберите один вариант.",
+    correct: "Верно!",
+    incorrect: "Ответ принят.",
+
+    task2Title: "Задание 2",
+    task2Message: "Второе задание будет добавлено на следующем этапе разработки."
   },
 
 
@@ -411,7 +482,6 @@ const translations = {
     languageHint: "可以选择多个选项。",
     noOther: "不会其他语言",
     english: "英语",
-    chinese: "汉语",
     russian: "俄语",
     another: "其他语言",
     otherInput: "请输入语言名称",
@@ -427,7 +497,6 @@ const translations = {
 
     continue: "继续",
 
-    selectError: "请选择一个选项。",
     languageError: "请选择至少一种语言。",
     otherError: "请输入语言名称。",
 
@@ -438,21 +507,31 @@ const translations = {
     instruction3: "实验过程中请勿刷新页面或关闭浏览器标签页。",
     instruction4: "请按照屏幕上的说明进行操作。",
 
-    start: "开始",
+    start: "继续",
 
-    nextTitle: "谢谢！",
-    nextMessage: "实验任务将在后续开发阶段添加。"
+    taskInstructionTitle: "任务一",
+    taskInstructionText: "屏幕上方将显示一张示例图片，下方有25个选项。您的任务是尽快选择一张与示例完全相同的图片。",
+    taskInstructionButton: "开始任务",
+
+    task1Title: "任务一",
+    task1Intro: "请选择一个选项。",
+    correct: "正确！",
+    incorrect: "已记录您的回答。",
+
+    task2Title: "任务二",
+    task2Message: "第二项任务将在后续开发阶段添加。"
   }
 
 };
 
 
-function createChoices(containerId, options, name, type, multiple = false) {
+function createChoices(containerId, options, name, type) {
   const container = document.getElementById(containerId);
   container.innerHTML = "";
 
   options.forEach(item => {
     const label = document.createElement("label");
+
     label.className = "choice" +
       (type === "checkbox" ? " checkbox-choice" : "");
 
@@ -461,20 +540,18 @@ function createChoices(containerId, options, name, type, multiple = false) {
     input.name = name;
     input.value = item.value;
 
-    if (!multiple) {
-      input.required = true;
-    }
+    if (type === "radio") input.required = true;
 
     const text = document.createElement("span");
     text.className = "choice-text";
     text.textContent = item.text;
 
     input.addEventListener("change", () => {
-      updateChoiceStyles(container);
-
       if (name === "languages") {
-        handleLanguageChange();
+        handleLanguageChange(input);
       }
+
+      updateChoiceStyles(container);
     });
 
     label.appendChild(input);
@@ -490,10 +567,9 @@ function updateChoiceStyles(container) {
     label.classList.toggle("selected", input.checked);
   });
 }
-
-
-function chooseLanguage(language) {
+  function chooseLanguage(language) {
   currentLanguage = language;
+  document.documentElement.lang = language === "ru" ? "ru" : "zh";
 
   const t = translations[language];
 
@@ -501,19 +577,14 @@ function chooseLanguage(language) {
   document.getElementById("questionnaire").classList.remove("hidden");
 
   document.getElementById("formTitle").textContent = t.formTitle;
-
   document.getElementById("ageLabel").textContent = t.age;
   document.getElementById("ageHint").textContent = t.ageHint;
-
   document.getElementById("languageLabel").textContent = t.other;
   document.getElementById("languageHint").textContent = t.languageHint;
-
   document.getElementById("educationLabel").textContent = t.education;
   document.getElementById("educationHint").textContent = t.educationHint;
-
   document.getElementById("continueButton").textContent = t.continue;
   document.getElementById("otherLanguage").placeholder = t.otherInput;
-
 
   createChoices("ageOptions", [
     {value: "13-17", text: t.ageOptions[0]},
@@ -522,7 +593,6 @@ function chooseLanguage(language) {
     {value: "31-50", text: t.ageOptions[3]},
     {value: "51-99", text: t.ageOptions[4]}
   ], "age", "radio");
-
 
   const languageOptions = language === "ru"
     ? [
@@ -538,8 +608,7 @@ function chooseLanguage(language) {
         {value: "other", text: t.another}
       ];
 
-  createChoices("languageOptions", languageOptions, "languages", "checkbox", true);
-
+  createChoices("languageOptions", languageOptions, "languages", "checkbox");
 
   createChoices("educationOptions", [
     {value: "school", text: t.school},
@@ -550,7 +619,6 @@ function chooseLanguage(language) {
     {value: "other", text: t.otherEducation}
   ], "education", "radio");
 
-
   const otherField = document.getElementById("otherLanguage");
   otherField.classList.add("hidden");
   otherField.required = false;
@@ -558,9 +626,10 @@ function chooseLanguage(language) {
 }
 
 
-function handleLanguageChange() {
+function handleLanguageChange(changedInput) {
   const container = document.getElementById("languageOptions");
   const field = document.getElementById("otherLanguage");
+
   const checkboxes = Array.from(
     container.querySelectorAll('input[type="checkbox"]')
   );
@@ -568,13 +637,11 @@ function handleLanguageChange() {
   const noneCheckbox = checkboxes.find(input => input.value === "none");
   const otherCheckbox = checkboxes.find(input => input.value === "other");
 
-  const changed = document.activeElement;
-
-  if (changed === noneCheckbox && noneCheckbox.checked) {
+  if (changedInput === noneCheckbox && noneCheckbox.checked) {
     checkboxes.forEach(input => {
       if (input !== noneCheckbox) input.checked = false;
     });
-  } else if (changed !== noneCheckbox && changed.checked) {
+  } else if (changedInput.checked) {
     noneCheckbox.checked = false;
   }
 
@@ -585,9 +652,7 @@ function handleLanguageChange() {
   field.classList.toggle("hidden", !otherSelected);
   field.required = otherSelected;
 
-  if (!otherSelected) {
-    field.value = "";
-  }
+  if (!otherSelected) field.value = "";
 
   field.setCustomValidity("");
 }
@@ -609,7 +674,6 @@ document.getElementById("participantForm").addEventListener("submit", function(e
   );
 
   const selectedLanguages = languageCheckboxes.filter(input => input.checked);
-
   const otherLanguage = document.getElementById("otherLanguage");
 
   if (selectedLanguages.length === 0) {
@@ -645,142 +709,36 @@ document.getElementById("participantForm").addEventListener("submit", function(e
 });
 
 
-function startExperiment() {
+function showTaskInstruction() {
   const t = translations[currentLanguage];
 
   document.getElementById("instructionScreen").classList.add("hidden");
-  document.getElementById("nextScreen").classList.remove("hidden");
+  document.getElementById("taskInstructionScreen").classList.remove("hidden");
 
-  document.getElementById("nextTitle").textContent = t.nextTitle;
-  document.getElementById("nextMessage").textContent = t.nextMessage;
-}
-  // ===== ПЕРВОЕ ЗАДАНИЕ =====
+  document.getElementById("taskInstructionTitle").textContent =
+    t.taskInstructionTitle;
 
-// Создаём оформление задания
-const taskStyle = document.createElement("style");
+  document.getElementById("taskInstructionText").textContent =
+    t.taskInstructionText;
 
-taskStyle.textContent = `
-.task-intro {
-  text-align: center;
-  color: #8d8171;
-  margin-bottom: 22px;
-  line-height: 1.6;
+  document.getElementById("taskInstructionButton").textContent =
+    t.taskInstructionButton;
 }
 
-.key-area {
-  width: 190px;
-  max-width: 65%;
-  margin: 0 auto 28px;
-  padding: 12px;
-  background: #faf5e9;
-  border: 1px solid #e8dfd1;
-  border-radius: 16px;
+
+function startTask1() {
+  const t = translations[currentLanguage];
+
+  document.getElementById("taskInstructionScreen").classList.add("hidden");
+  document.getElementById("task1Screen").classList.remove("hidden");
+
+  document.getElementById("task1Title").textContent = t.task1Title;
+  document.getElementById("task1Intro").textContent = t.task1Intro;
+
+  createTaskOptions();
 }
 
-.key-area img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1;
-  object-fit: contain;
-}
 
-.options-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.option-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  aspect-ratio: 1;
-  padding: 5px;
-  margin: 0;
-  border: 1px solid #e8dfd1;
-  border-radius: 12px;
-  background: #fffefa;
-  cursor: pointer;
-}
-
-.option-button:hover {
-  background: #faf4e7;
-  border-color: #c5a96c;
-}
-
-.option-button img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.option-button.correct {
-  background: #b8d5b1;
-  border: 2px solid #83aa7c;
-}
-
-.option-button.incorrect {
-  background: #e8b8ad;
-  border: 2px solid #c9877b;
-}
-
-.option-button:disabled {
-  cursor: default;
-  opacity: 1;
-}
-
-.task-feedback {
-  text-align: center;
-  margin-top: 20px;
-  font-weight: bold;
-  color: #51483d;
-}
-
-@media (max-width: 520px) {
-  .options-grid {
-    gap: 6px;
-  }
-
-  .option-button {
-    padding: 3px;
-    border-radius: 8px;
-  }
-
-  .key-area {
-    width: 160px;
-  }
-}
-`;
-
-document.head.appendChild(taskStyle);
-
-
-// Создаём экран первого задания
-const taskScreen = document.createElement("section");
-taskScreen.id = "task1Screen";
-taskScreen.className = "hidden";
-
-taskScreen.innerHTML = `
-  <h2 id="task1Title"></h2>
-
-  <p class="task-intro" id="task1Intro"></p>
-
-  <div class="key-area">
-    <img src="key.png" alt="Образец">
-  </div>
-
-  <div class="options-grid" id="optionsGrid"></div>
-
-  <p class="task-feedback" id="taskFeedback"></p>
-`;
-
-document.querySelector(".container").appendChild(taskScreen);
-
-let taskAnswered = false;
-
-
-// Создаём 25 вариантов
 function createTaskOptions() {
   const grid = document.getElementById("optionsGrid");
 
@@ -818,34 +776,14 @@ function createTaskOptions() {
 }
 
 
-// Показываем первое задание вместо временного экрана
-function startExperiment() {
-  const t = translations[currentLanguage];
-
-  document.getElementById("instructionScreen").classList.add("hidden");
-  document.getElementById("nextScreen").classList.add("hidden");
-
-  taskScreen.classList.remove("hidden");
-
-  document.getElementById("task1Title").textContent =
-    currentLanguage === "ru" ? "Задание 1" : "任务一";
-
-  document.getElementById("task1Intro").textContent =
-    currentLanguage === "ru"
-      ? "Посмотрите на образец сверху и выберите один полностью совпадающий с ним символ."
-      : "请观察上方的示例，并选择一个与示例完全相同的符号。";
-
-  createTaskOptions();
-}
-
-
-// Обрабатываем единственный ответ
 function selectTaskAnswer(number, selectedButton) {
   if (taskAnswered) return;
 
   taskAnswered = true;
 
+  const t = translations[currentLanguage];
   const correctNumber = 8;
+
   const buttons = document.querySelectorAll(".option-button");
 
   buttons.forEach(button => {
@@ -854,31 +792,18 @@ function selectTaskAnswer(number, selectedButton) {
 
   if (number === correctNumber) {
     selectedButton.classList.add("correct");
-    document.getElementById("taskFeedback").textContent =
-      currentLanguage === "ru" ? "Верно!" : "正确！";
-
+    document.getElementById("taskFeedback").textContent = t.correct;
   } else {
     selectedButton.classList.add("incorrect");
-
-    document.getElementById("taskFeedback").textContent =
-      currentLanguage === "ru" ? "Ответ принят." : "已记录您的回答。";
+    document.getElementById("taskFeedback").textContent = t.incorrect;
   }
 
-  // Через короткую паузу переходим ко второму заданию
   setTimeout(function() {
-    taskScreen.classList.add("hidden");
+    document.getElementById("task1Screen").classList.add("hidden");
+    document.getElementById("task2Screen").classList.remove("hidden");
 
-    const nextScreen = document.getElementById("nextScreen");
-    nextScreen.classList.remove("hidden");
-
-    document.getElementById("nextTitle").textContent =
-      currentLanguage === "ru" ? "Задание 2" : "任务二";
-
-    document.getElementById("nextMessage").textContent =
-      currentLanguage === "ru"
-        ? "Второе задание будет добавлено на следующем этапе разработки."
-        : "第二项任务将在后续开发阶段添加。";
-
+    document.getElementById("task2Title").textContent = t.task2Title;
+    document.getElementById("task2Message").textContent = t.task2Message;
   }, 1100);
 }
 
