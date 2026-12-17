@@ -76,6 +76,16 @@ select, input {
   background: white;
 }
 
+select[multiple] {
+  min-height: 145px;
+}
+
+.field-hint {
+  font-size: 13px;
+  color: #666;
+  margin-top: 7px;
+}
+
 .hidden {
   display: none;
 }
@@ -125,11 +135,15 @@ select, input {
 
       <div class="question">
         <label id="languageLabel" for="otherLanguages"></label>
+
         <select
           id="otherLanguages"
+          multiple
           required
           onchange="handleLanguageChange()">
         </select>
+
+        <p class="field-hint" id="languageHint"></p>
 
         <input
           id="otherLanguage"
@@ -196,6 +210,7 @@ const translations = {
 
     other: "Какими другими языками вы владеете, помимо родного?",
     otherPlaceholder: "Выберите вариант",
+    languageHint: "Можно выбрать несколько вариантов. Для выбора нескольких удерживайте Ctrl.",
     noOther: "Не владею другими языками",
     english: "Английский",
     chinese: "Китайский",
@@ -235,6 +250,7 @@ const translations = {
 
     other: "除了母语以外，您还掌握哪些语言？",
     otherPlaceholder: "请选择",
+    languageHint: "可以选择多个选项。",
     noOther: "不会其他语言",
     english: "英语",
     chinese: "俄语",
@@ -288,6 +304,19 @@ function makeOptions(selectId, placeholder, options) {
 }
 
 
+function makeMultipleOptions(selectId, options) {
+  const select = document.getElementById(selectId);
+  select.innerHTML = "";
+
+  options.forEach(item => {
+    const option = document.createElement("option");
+    option.value = item.value;
+    option.textContent = item.text;
+    select.appendChild(option);
+  });
+}
+
+
 function chooseLanguage(language) {
   currentLanguage = language;
 
@@ -304,6 +333,7 @@ function chooseLanguage(language) {
 
   document.getElementById("continueButton").textContent = t.continue;
   document.getElementById("otherLanguage").placeholder = t.otherInput;
+  document.getElementById("languageHint").textContent = t.languageHint;
 
 
   makeOptions("age", t.agePlaceholder, [
@@ -329,27 +359,45 @@ function chooseLanguage(language) {
         {value: "other", text: t.another}
       ];
 
-  makeOptions("otherLanguages", t.otherPlaceholder, languageOptions);
+  makeMultipleOptions("otherLanguages", languageOptions);
 
 
-  const educationOptions = [
+  makeOptions("education", t.educationPlaceholder, [
     {value: "school", text: t.school},
     {value: "college", text: t.college},
     {value: "university", text: t.university},
     {value: "graduated", text: t.graduated},
     {value: "not_studying", text: t.notStudying},
     {value: "other", text: t.otherEducation}
-  ];
+  ]);
 
-  makeOptions("education", t.educationPlaceholder, educationOptions);
+  document.getElementById("otherLanguage").classList.add("hidden");
+  document.getElementById("otherLanguage").required = false;
+  document.getElementById("otherLanguage").value = "";
 }
 
 
 function handleLanguageChange() {
-  const value = document.getElementById("otherLanguages").value;
+  const select = document.getElementById("otherLanguages");
   const field = document.getElementById("otherLanguage");
 
-  if (value === "other") {
+  const selected = Array.from(select.selectedOptions);
+  const noneOption = selected.find(option => option.value === "none");
+
+  // Если выбран вариант «Не владею другими языками»,
+  // остальные варианты снимаются.
+
+  if (noneOption && selected.length > 1) {
+    noneOption.selected = false;
+  }
+
+  // Если выбран «Не владею другими языками» отдельно,
+  // он остаётся единственным вариантом.
+
+  const otherSelected = Array.from(select.selectedOptions)
+    .some(option => option.value === "other");
+
+  if (otherSelected) {
     field.classList.remove("hidden");
     field.required = true;
   } else {
@@ -357,9 +405,54 @@ function handleLanguageChange() {
     field.required = false;
     field.value = "";
   }
+
+  field.setCustomValidity("");
 }
-  document.getElementById("participantForm").addEventListener("submit", function(event) {
+
+
+document.getElementById("otherLanguage").addEventListener("input", function() {
+  this.setCustomValidity("");
+});
+
+
+document.getElementById("participantForm").addEventListener("submit", function(event) {
   event.preventDefault();
+
+  const form = this;
+  const languageSelect = document.getElementById("otherLanguages");
+  const otherLanguage = document.getElementById("otherLanguage");
+
+  const selectedLanguages = Array.from(languageSelect.selectedOptions)
+    .map(option => option.value);
+
+  // Проверка обязательного выбора языков.
+
+  if (selectedLanguages.length === 0) {
+    languageSelect.setCustomValidity(
+      currentLanguage === "ru"
+        ? "Пожалуйста, выберите хотя бы один вариант."
+        : "请选择至少一个选项。"
+    );
+  } else {
+    languageSelect.setCustomValidity("");
+  }
+
+  // Если выбран другой язык, необходимо указать его название.
+
+  if (selectedLanguages.includes("other") && !otherLanguage.value.trim()) {
+    otherLanguage.setCustomValidity(
+      currentLanguage === "ru"
+        ? "Пожалуйста, укажите название языка."
+        : "请输入语言名称。"
+    );
+  } else {
+    otherLanguage.setCustomValidity("");
+  }
+
+  if (!form.checkValidity()) {
+    form.reportValidity();
+    return;
+  }
 
   const t = translations[currentLanguage];
 
