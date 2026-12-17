@@ -198,7 +198,7 @@ input[type="text"]:focus {
   margin: 20px 0;
 }
 
-/* Первое задание */
+/* Первое и второе задания */
 
 .task-intro {
   text-align: center;
@@ -275,6 +275,61 @@ input[type="text"]:focus {
   font-weight: bold;
 }
 
+/* Таймер второго задания */
+
+.timer-area {
+  width: 100%;
+  max-width: 260px;
+  margin: 0 auto 22px;
+  padding: 13px 18px;
+  background: #faf5e9;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  text-align: center;
+}
+
+.timer-label {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+
+.timer-number {
+  display: block;
+  font-size: 30px;
+  font-weight: bold;
+  color: var(--brown);
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-track {
+  width: 100%;
+  height: 7px;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--beige);
+}
+
+.timer-progress {
+  height: 100%;
+  width: 100%;
+  border-radius: 10px;
+  background: var(--yellow-dark);
+  transition: width 0.1s linear;
+}
+
+.privacy-note {
+  margin: 22px 0;
+  padding: 15px 17px;
+  background: #faf5e9;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  line-height: 1.65;
+  font-size: 14px;
+}
+
 @media (max-width: 520px) {
   body { padding: 12px; }
 
@@ -320,6 +375,8 @@ input[type="text"]:focus {
 
   <section id="questionnaire" class="hidden">
     <h2 id="formTitle"></h2>
+
+    <div class="privacy-note" id="privacyNote"></div>
 
     <form id="participantForm">
 
@@ -402,11 +459,59 @@ input[type="text"]:focus {
   </section>
 
 
-  <!-- Второе задание: временный экран -->
+  <!-- Инструкция ко второму заданию -->
 
-  <section id="task2Screen" class="hidden">
+  <section id="task2InstructionScreen" class="hidden">
+    <h2 id="task2InstructionTitle"></h2>
+    <p class="instruction-text" id="task2InstructionText"></p>
+
+    <div class="continue-area">
+      <button class="main-button" id="task2InstructionButton"
+        onclick="beginTask2()"></button>
+    </div>
+  </section>
+
+
+  <!-- Второе задание: показ ключа -->
+
+  <section id="task2KeyScreen" class="hidden">
     <h2 id="task2Title"></h2>
-    <p id="task2Message"></p>
+    <p class="task-intro" id="task2SeriesLabel"></p>
+
+    <div class="timer-area">
+      <span class="timer-label" id="timerLabel"></span>
+      <span class="timer-number" id="timerNumber">15</span>
+      <div class="timer-track">
+        <div class="timer-progress" id="timerProgress"></div>
+      </div>
+    </div>
+
+    <div class="key-area">
+      <img id="task2KeyImage" src="" alt="Образец">
+    </div>
+
+    <p class="task-intro" id="task2KeyHint"></p>
+  </section>
+
+
+  <!-- Второе задание: варианты ответа -->
+
+  <section id="task2OptionsScreen" class="hidden">
+    <h2 id="task2OptionsTitle"></h2>
+    <p class="task-intro" id="task2OptionsIntro"></p>
+
+    <div class="options-grid" id="task2OptionsGrid"></div>
+
+    <p class="task-feedback" id="task2Feedback"></p>
+  </section>
+
+
+  <!-- Финальный экран -->
+
+  <section id="finalScreen" class="hidden">
+    <h2 id="finalTitle"></h2>
+    <p class="instruction-text" id="finalText1"></p>
+    <p class="instruction-text" id="finalText2"></p>
   </section>
 
 </div>
@@ -417,15 +522,46 @@ input[type="text"]:focus {
 let currentLanguage = "ru";
 let taskAnswered = false;
 
+let task1StartTime = null;
+let task2StartTime = null;
+
+let timerInterval = null;
+let timerTimeout = null;
+
+let currentSeries = 0;
+
+const TASK2_CORRECT_ANSWERS = [3, 5, 3, 5, 1];
+
+
+// Данные текущего прохождения.
+// После подключения Google Apps Script этот объект
+// будет отправляться в Google Sheets.
+
+const experimentData = {
+  participantId: null,
+  language: null,
+  startedAt: null,
+  completedAt: null,
+  participant: {},
+  task1: null,
+  task2: [],
+  completed: false
+};
+
+
+// Переводы
 
 const translations = {
 
   ru: {
+    privacyNote: "Ваше участие в эксперименте анонимно. Имя, фамилия и контактные данные не запрашиваются. Ответы и время выполнения заданий будут сохраняться под порядковым номером участника и использоваться для анализа результатов.",
+
     formTitle: "Анкета участника",
 
     age: "Какова ваша возрастная категория?",
     ageHint: "Выберите один вариант.",
     ageOptions: ["13–17 лет", "18–23 года", "24–30 лет", "31–50 лет", "51–99 лет"],
+
     other: "Какими другими языками вы владеете, помимо родного?",
     languageHint: "Можно выбрать несколько вариантов.",
     noOther: "Не владею другими языками",
@@ -466,12 +602,25 @@ const translations = {
     correct: "Верно!",
     incorrect: "Ответ принят.",
 
+    task2InstructionTitle: "Задание 2",
+    task2InstructionText: "В каждой серии сначала появится изображение-образец. Оно будет показано в течение 15 секунд. Постарайтесь внимательно рассмотреть и запомнить все его детали. Затем образец исчезнет, а на экране появятся пять вариантов. Выберите тот, который полностью совпадает с изображением, которое вы видели ранее. Время на выбор ответа не ограничено, однако постарайтесь ответить как можно быстрее. После выбора ответа изменить его будет нельзя. Всего будет пять последовательных серий.",
+    task2InstructionButton: "Начать задание",
+
     task2Title: "Задание 2",
-    task2Message: "Второе задание будет добавлено на следующем этапе разработки."
+    series: "Серия",
+    timerLabel: "До исчезновения образца осталось",
+    seconds: "сек.",
+    keyHint: "Внимательно рассмотрите и запомните изображение.",
+    optionsIntro: "Выберите изображение, которое полностью совпадает с образцом.",
+    finalTitle: "Спасибо за участие!",
+    finalText1: "Благодарим вас за участие в эксперименте.",
+    finalText2: "Спасибо, что уделили время нашему исследованию!"
   },
 
 
   zh: {
+    privacyNote: "本实验采用匿名参与方式。我们不会收集您的姓名、联系方式或其他直接身份信息。您的答案和任务完成时间将以参与者编号保存，并用于结果分析。",
+
     formTitle: "参与者问卷",
 
     age: "您的年龄属于哪个范围？",
@@ -518,8 +667,19 @@ const translations = {
     correct: "正确！",
     incorrect: "已记录您的回答。",
 
+    task2InstructionTitle: "任务二",
+    task2InstructionText: "每组任务开始时，屏幕上会出现一个图形样本，显示时间为15秒。请仔细观察并尽量记住它的所有细节。随后样本将消失，屏幕上会出现五个选项。请选择与刚才看到的样本完全一致的图形。选择时间不设限制，但请尽可能快速地作答。提交答案后将无法更改。总共有五组连续任务。",
+    task2InstructionButton: "开始任务",
+
     task2Title: "任务二",
-    task2Message: "第二项任务将在后续开发阶段添加。"
+    series: "第",
+    timerLabel: "样本消失倒计时",
+    seconds: "秒",
+    keyHint: "请仔细观察并记住图形。",
+    optionsIntro: "请选择与刚才看到的样本完全一致的图形。",
+    finalTitle: "感谢您的参与！",
+    finalText1: "感谢您参与本次实验。",
+    finalText2: "感谢您为本研究付出的时间！"
   }
 
 };
@@ -567,7 +727,9 @@ function updateChoiceStyles(container) {
     label.classList.toggle("selected", input.checked);
   });
 }
-  function chooseLanguage(language) {
+
+
+function chooseLanguage(language) {
   currentLanguage = language;
   document.documentElement.lang = language === "ru" ? "ru" : "zh";
 
@@ -577,6 +739,7 @@ function updateChoiceStyles(container) {
   document.getElementById("questionnaire").classList.remove("hidden");
 
   document.getElementById("formTitle").textContent = t.formTitle;
+  document.getElementById("privacyNote").textContent = t.privacyNote;
   document.getElementById("ageLabel").textContent = t.age;
   document.getElementById("ageHint").textContent = t.ageHint;
   document.getElementById("languageLabel").textContent = t.other;
@@ -668,7 +831,6 @@ document.getElementById("participantForm").addEventListener("submit", function(e
 
   const form = this;
   const t = translations[currentLanguage];
-
   const languageCheckboxes = Array.from(
     document.querySelectorAll('#languageOptions input[type="checkbox"]')
   );
@@ -695,6 +857,18 @@ document.getElementById("participantForm").addEventListener("submit", function(e
     form.reportValidity();
     return;
   }
+
+  // Сохраняем анкетные ответы в объект текущей сессии.
+
+  experimentData.language = currentLanguage;
+  experimentData.startedAt = new Date().toISOString();
+
+  experimentData.participant = {
+    age: document.querySelector('input[name="age"]:checked').value,
+    languages: selectedLanguages.map(input => input.value),
+    otherLanguage: otherLanguage.value.trim(),
+    education: document.querySelector('input[name="education"]:checked').value
+  };
 
   document.getElementById("questionnaire").classList.add("hidden");
   document.getElementById("instructionScreen").classList.remove("hidden");
@@ -726,6 +900,10 @@ function showTaskInstruction() {
 }
 
 
+// -------------------------
+// ЗАДАНИЕ 1
+// -------------------------
+
 function startTask1() {
   const t = translations[currentLanguage];
 
@@ -746,6 +924,9 @@ function createTaskOptions() {
   taskAnswered = false;
 
   document.getElementById("taskFeedback").textContent = "";
+
+  // Начало отсчёта времени выбора ответа.
+  task1StartTime = performance.now();
 
   for (let i = 1; i <= 25; i++) {
     const button = document.createElement("button");
@@ -783,14 +964,16 @@ function selectTaskAnswer(number, selectedButton) {
 
   const t = translations[currentLanguage];
   const correctNumber = 8;
+  const reactionTime = Math.round(performance.now() - task1StartTime);
+  const isCorrect = number === correctNumber;
 
-  const buttons = document.querySelectorAll(".option-button");
+  const buttons = document.querySelectorAll("#optionsGrid .option-button");
 
   buttons.forEach(button => {
     button.disabled = true;
   });
 
-  if (number === correctNumber) {
+  if (isCorrect) {
     selectedButton.classList.add("correct");
     document.getElementById("taskFeedback").textContent = t.correct;
   } else {
@@ -798,13 +981,259 @@ function selectTaskAnswer(number, selectedButton) {
     document.getElementById("taskFeedback").textContent = t.incorrect;
   }
 
+  experimentData.task1 = {
+    selectedAnswer: number,
+    correctAnswer: correctNumber,
+    isCorrect: isCorrect,
+    reactionTimeMs: reactionTime
+  };
+
   setTimeout(function() {
     document.getElementById("task1Screen").classList.add("hidden");
-    document.getElementById("task2Screen").classList.remove("hidden");
-
-    document.getElementById("task2Title").textContent = t.task2Title;
-    document.getElementById("task2Message").textContent = t.task2Message;
+    showTask2Instruction();
   }, 1100);
+}
+
+
+// -------------------------
+// ИНСТРУКЦИЯ К ЗАДАНИЮ 2
+// -------------------------
+
+function showTask2Instruction() {
+  const t = translations[currentLanguage];
+
+  document.getElementById("task2InstructionScreen").classList.remove("hidden");
+
+  document.getElementById("task2InstructionTitle").textContent =
+    t.task2InstructionTitle;
+
+  document.getElementById("task2InstructionText").textContent =
+    t.task2InstructionText;
+
+  document.getElementById("task2InstructionButton").textContent =
+    t.task2InstructionButton;
+}
+
+
+// -------------------------
+// ЗАДАНИЕ 2
+// -------------------------
+
+function beginTask2() {
+  document.getElementById("task2InstructionScreen").classList.add("hidden");
+
+  currentSeries = 0;
+  showTask2Key();
+}
+
+
+// Показываем ключ текущей серии на 15 секунд.
+
+function showTask2Key() {
+  const t = translations[currentLanguage];
+
+  document.getElementById("task2OptionsScreen").classList.add("hidden");
+  document.getElementById("task2KeyScreen").classList.remove("hidden");
+
+  currentSeries++;
+
+  document.getElementById("task2Title").textContent = t.task2Title;
+
+  document.getElementById("task2SeriesLabel").textContent =
+    currentLanguage === "ru"
+      ? "Серия " + currentSeries + " из 5"
+      : "第 " + currentSeries + " 组，共 5 组";
+
+  document.getElementById("timerLabel").textContent = t.timerLabel;
+  document.getElementById("task2KeyHint").textContent = t.keyHint;
+
+  const keyImage = document.getElementById("task2KeyImage");
+  keyImage.src = "K" + currentSeries + ".png";
+  keyImage.alt = "Образец " + currentSeries;
+
+  keyImage.onerror = function() {
+    this.alt = "Не удалось загрузить изображение образца";
+  };
+
+  startVisibleTimer();
+}
+
+
+// Видимый обратный отсчёт.
+// Продолжительность показа ключа — ровно 15 секунд.
+
+function startVisibleTimer() {
+  clearInterval(timerInterval);
+  clearTimeout(timerTimeout);
+
+  const duration = 15000;
+  const startTime = performance.now();
+  const endTime = startTime + duration;
+
+  const timerNumber = document.getElementById("timerNumber");
+  const timerProgress = document.getElementById("timerProgress");
+
+  function updateTimer() {
+    const remaining = Math.max(0, endTime - performance.now());
+    const secondsLeft = Math.ceil(remaining / 1000);
+
+    timerNumber.textContent = secondsLeft;
+    timerProgress.style.width = (remaining / duration * 100) + "%";
+
+    if (remaining <= 0) {
+      clearInterval(timerInterval);
+      clearTimeout(timerTimeout);
+      showTask2Options();
+    }
+  }
+
+  updateTimer();
+
+  timerInterval = setInterval(updateTimer, 50);
+
+  timerTimeout = setTimeout(function() {
+    clearInterval(timerInterval);
+    timerNumber.textContent = "0";
+    timerProgress.style.width = "0%";
+    showTask2Options();
+  }, duration);
+}
+
+
+// После 15 секунд показываем пять вариантов.
+
+function showTask2Options() {
+  clearInterval(timerInterval);
+  clearTimeout(timerTimeout);
+
+  document.getElementById("task2KeyScreen").classList.add("hidden");
+  document.getElementById("task2OptionsScreen").classList.remove("hidden");
+
+  const t = translations[currentLanguage];
+
+  document.getElementById("task2OptionsTitle").textContent =
+    currentLanguage === "ru"
+      ? "Серия " + currentSeries + " из 5"
+    : "第 " + currentSeries + " 组，共 5 组";
+
+  document.getElementById("task2OptionsIntro").textContent =
+    t.optionsIntro;
+
+  document.getElementById("task2Feedback").textContent = "";
+
+  taskAnswered = false;
+
+  // Отсчёт времени реакции начинается при появлении вариантов.
+  task2StartTime = performance.now();
+
+  createTask2Options();
+}
+
+
+function createTask2Options() {
+  const grid = document.getElementById("task2OptionsGrid");
+
+  grid.innerHTML = "";
+
+  for (let i = 1; i <= 5; i++) {
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "option-button";
+    button.setAttribute("aria-label", "Вариант " + i);
+
+    const image = document.createElement("img");
+    image.src = "option_" + currentSeries + "." + i + ".png";
+    image.alt = "Вариант " + i;
+
+    image.onerror = function() {
+      button.textContent = "Ошибка загрузки";
+      button.disabled = true;
+    };
+
+    button.appendChild(image);
+
+    button.addEventListener("click", function() {
+      selectTask2Answer(i, button);
+    });
+
+    grid.appendChild(button);
+  }
+}
+
+
+// Фиксируем ответ участника.
+// После нажатия изменить ответ нельзя.
+
+function selectTask2Answer(number, selectedButton) {
+  if (taskAnswered) return;
+
+  taskAnswered = true;
+
+  const t = translations[currentLanguage];
+  const correctNumber = TASK2_CORRECT_ANSWERS[currentSeries - 1];
+
+  const reactionTime = Math.round(performance.now() - task2StartTime);
+  const isCorrect = number === correctNumber;
+
+  const buttons = document.querySelectorAll(
+    "#task2OptionsGrid .option-button"
+  );
+
+  buttons.forEach(button => {
+    button.disabled = true;
+  });
+
+  if (isCorrect) {
+    selectedButton.classList.add("correct");
+    document.getElementById("task2Feedback").textContent = t.correct;
+  } else {
+    selectedButton.classList.add("incorrect");
+    document.getElementById("task2Feedback").textContent = t.incorrect;
+  }
+
+  experimentData.task2.push({
+    series: currentSeries,
+    selectedAnswer: number,
+    correctAnswer: correctNumber,
+    isCorrect: isCorrect,
+    reactionTimeMs: reactionTime
+  });
+
+  // После короткой паузы переходим к следующей серии.
+  setTimeout(function() {
+    if (currentSeries < 5) {
+      showTask2Key();
+    } else {
+      showFinalScreen();
+    }
+  }, 1000);
+}
+
+
+// -------------------------
+// ФИНАЛЬНЫЙ ЭКРАН
+// -------------------------
+
+function showFinalScreen() {
+  clearInterval(timerInterval);
+  clearTimeout(timerTimeout);
+
+  experimentData.completed = true;
+  experimentData.completedAt = new Date().toISOString();
+
+  document.getElementById("task2OptionsScreen").classList.add("hidden");
+  document.getElementById("finalScreen").classList.remove("hidden");
+
+  const t = translations[currentLanguage];
+
+  document.getElementById("finalTitle").textContent = t.finalTitle;
+  document.getElementById("finalText1").textContent = t.finalText1;
+  document.getElementById("finalText2").textContent = t.finalText2;
+
+  // Все результаты текущего прохождения находятся
+  // в объекте experimentData и будут подключены к таблице
+  // после настройки Google Apps Script.
 }
 
 </script>
