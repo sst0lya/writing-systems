@@ -654,6 +654,233 @@ function startExperiment() {
   document.getElementById("nextTitle").textContent = t.nextTitle;
   document.getElementById("nextMessage").textContent = t.nextMessage;
 }
+  // ===== ПЕРВОЕ ЗАДАНИЕ =====
+
+// Создаём оформление задания
+const taskStyle = document.createElement("style");
+
+taskStyle.textContent = `
+.task-intro {
+  text-align: center;
+  color: #8d8171;
+  margin-bottom: 22px;
+  line-height: 1.6;
+}
+
+.key-area {
+  width: 190px;
+  max-width: 65%;
+  margin: 0 auto 28px;
+  padding: 12px;
+  background: #faf5e9;
+  border: 1px solid #e8dfd1;
+  border-radius: 16px;
+}
+
+.key-area img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.options-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.option-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  aspect-ratio: 1;
+  padding: 5px;
+  margin: 0;
+  border: 1px solid #e8dfd1;
+  border-radius: 12px;
+  background: #fffefa;
+  cursor: pointer;
+}
+
+.option-button:hover {
+  background: #faf4e7;
+  border-color: #c5a96c;
+}
+
+.option-button img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.option-button.correct {
+  background: #b8d5b1;
+  border: 2px solid #83aa7c;
+}
+
+.option-button.incorrect {
+  background: #e8b8ad;
+  border: 2px solid #c9877b;
+}
+
+.option-button:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.task-feedback {
+  text-align: center;
+  margin-top: 20px;
+  font-weight: bold;
+  color: #51483d;
+}
+
+@media (max-width: 520px) {
+  .options-grid {
+    gap: 6px;
+  }
+
+  .option-button {
+    padding: 3px;
+    border-radius: 8px;
+  }
+
+  .key-area {
+    width: 160px;
+  }
+}
+`;
+
+document.head.appendChild(taskStyle);
+
+
+// Создаём экран первого задания
+const taskScreen = document.createElement("section");
+taskScreen.id = "task1Screen";
+taskScreen.className = "hidden";
+
+taskScreen.innerHTML = `
+  <h2 id="task1Title"></h2>
+
+  <p class="task-intro" id="task1Intro"></p>
+
+  <div class="key-area">
+    <img src="key.png" alt="Образец">
+  </div>
+
+  <div class="options-grid" id="optionsGrid"></div>
+
+  <p class="task-feedback" id="taskFeedback"></p>
+`;
+
+document.querySelector(".container").appendChild(taskScreen);
+
+let taskAnswered = false;
+
+
+// Создаём 25 вариантов
+function createTaskOptions() {
+  const grid = document.getElementById("optionsGrid");
+
+  grid.innerHTML = "";
+  taskAnswered = false;
+
+  document.getElementById("taskFeedback").textContent = "";
+
+  for (let i = 1; i <= 25; i++) {
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "option-button";
+    button.setAttribute("aria-label", "Вариант " + i);
+
+    const image = document.createElement("img");
+    const number = String(i).padStart(2, "0");
+
+    image.src = "option_" + number + ".png";
+    image.alt = "Вариант " + i;
+
+    image.onerror = function() {
+      button.textContent = "Ошибка загрузки";
+      button.disabled = true;
+    };
+
+    button.appendChild(image);
+
+    button.addEventListener("click", function() {
+      selectTaskAnswer(i, button);
+    });
+
+    grid.appendChild(button);
+  }
+}
+
+
+// Показываем первое задание вместо временного экрана
+function startExperiment() {
+  const t = translations[currentLanguage];
+
+  document.getElementById("instructionScreen").classList.add("hidden");
+  document.getElementById("nextScreen").classList.add("hidden");
+
+  taskScreen.classList.remove("hidden");
+
+  document.getElementById("task1Title").textContent =
+    currentLanguage === "ru" ? "Задание 1" : "任务一";
+
+  document.getElementById("task1Intro").textContent =
+    currentLanguage === "ru"
+      ? "Посмотрите на образец сверху и выберите один полностью совпадающий с ним символ."
+      : "请观察上方的示例，并选择一个与示例完全相同的符号。";
+
+  createTaskOptions();
+}
+
+
+// Обрабатываем единственный ответ
+function selectTaskAnswer(number, selectedButton) {
+  if (taskAnswered) return;
+
+  taskAnswered = true;
+
+  const correctNumber = 8;
+  const buttons = document.querySelectorAll(".option-button");
+
+  buttons.forEach(button => {
+    button.disabled = true;
+  });
+
+  if (number === correctNumber) {
+    selectedButton.classList.add("correct");
+    document.getElementById("taskFeedback").textContent =
+      currentLanguage === "ru" ? "Верно!" : "正确！";
+
+  } else {
+    selectedButton.classList.add("incorrect");
+
+    document.getElementById("taskFeedback").textContent =
+      currentLanguage === "ru" ? "Ответ принят." : "已记录您的回答。";
+  }
+
+  // Через короткую паузу переходим ко второму заданию
+  setTimeout(function() {
+    taskScreen.classList.add("hidden");
+
+    const nextScreen = document.getElementById("nextScreen");
+    nextScreen.classList.remove("hidden");
+
+    document.getElementById("nextTitle").textContent =
+      currentLanguage === "ru" ? "Задание 2" : "任务二";
+
+    document.getElementById("nextMessage").textContent =
+      currentLanguage === "ru"
+        ? "Второе задание будет добавлено на следующем этапе разработки."
+        : "第二项任务将在后续开发阶段添加。";
+
+  }, 1100);
+}
 
 </script>
 
